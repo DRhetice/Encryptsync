@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem \"D:\\\\MES ENTREPRISE\\\\RH\\\\Mes Projets\\\\cryptosync\")",
+      "Bash(Select-Object Name, Length, LastWriteTime)"
+    ]
+  }
+}
