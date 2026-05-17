@@ -16,7 +16,10 @@
       "Bash(Select-Object Name, FullName)",
       "Bash(npm install *)",
       "Bash(npm list *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(Dockerfile)",
+      "Bash(\\\\.dockerignore\")",
+      "PowerShell(Get-ChildItem \"D:\\\\MES ENTREPRISE\\\\RH\\\\Mes Projets\\\\cryptosync\\\\\" -Name | Where-Object { $_ -match \"next.config|Dockerfile|dockerignore|tsconfig\" })"
     ]
   }
 }
