@@ -9,9 +9,10 @@ interface VaultCardProps {
   vault: VaultItem;
   onAccess: (vault: VaultItem) => void;
   onDelete: (id: string) => void;
+  isActive?: boolean;
 }
 
-export default function VaultCard({ vault, onAccess, onDelete }: VaultCardProps) {
+export default function VaultCard({ vault, onAccess, onDelete, isActive = false }: VaultCardProps) {
   const date = new Date(vault.createdAt).toLocaleDateString('fr-FR', {
     day: '2-digit', month: 'short', year: '2-digit',
   });
@@ -19,7 +20,7 @@ export default function VaultCard({ vault, onAccess, onDelete }: VaultCardProps)
   return (
     <div
       className="glass-panel rounded-[0.5rem] p-4 flex flex-col gap-3 transition-all duration-200 hover:border-[rgba(0,242,255,0.2)] active:scale-[0.99]"
-      style={{ border: '1px solid rgba(255,255,255,0.08)' }}
+      style={{ border: isActive ? '1px solid rgba(68,246,163,0.4)' : '1px solid rgba(255,255,255,0.08)' }}
     >
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-2 min-w-0">
@@ -48,12 +49,14 @@ export default function VaultCard({ vault, onAccess, onDelete }: VaultCardProps)
           >
             ROT-{(vault.offsetLetter.charCodeAt(0) - 64) % 26}
           </span>
-          <span
-            className="text-[9px] px-1.5 py-0.5 rounded-sm font-medium uppercase tracking-wider"
-            style={{ background: 'rgba(68,246,163,0.1)', color: '#44f6a3', fontFamily: 'Manrope, sans-serif' }}
-          >
-            ACTIVE
-          </span>
+          {isActive && (
+            <span
+              className="text-[9px] px-1.5 py-0.5 rounded-sm font-medium uppercase tracking-wider"
+              style={{ background: 'rgba(68,246,163,0.15)', color: '#44f6a3', fontFamily: 'Manrope, sans-serif', border: '1px solid rgba(68,246,163,0.3)' }}
+            >
+              ACTIF
+            </span>
+          )}
         </div>
       </div>
 

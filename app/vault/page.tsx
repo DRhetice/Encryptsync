@@ -7,7 +7,7 @@ import VaultCard from '@/components/VaultCard';
 import SecurityBar from '@/components/SecurityBar';
 import { useToast } from '@/components/Toast';
 import { VaultIcon, VAULT_ICON_OPTIONS } from '@/lib/vaultIcons';
-import { VaultItem, deleteVault, getVaults, saveVault, setActiveLetter, setActiveKey } from '@/lib/storage';
+import { VaultItem, deleteVault, getVaults, saveVault, setActiveLetter, setActiveKey, getActiveVaultId, setActiveVaultId, clearActiveVaultId } from '@/lib/storage';
 
 function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -16,12 +16,20 @@ function generateId(): string {
 export default function VaultPage() {
   const [vaults, setVaults] = useState<VaultItem[]>([]);
   const [selectedVault, setSelectedVault] = useState<VaultItem | null>(null);
+  const [activeVaultId, setActiveVaultIdState] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ name: '', key: '', offsetLetter: 'A', icon: 'folder_special' });
   const { showToast } = useToast();
 
   useEffect(() => {
-    setVaults(getVaults());
+    const all = getVaults();
+    setVaults(all);
+    const savedId = getActiveVaultId();
+    setActiveVaultIdState(savedId);
+    if (savedId) {
+      const active = all.find(v => v.id === savedId) ?? null;
+      setSelectedVault(active);
+    }
   }, []);
 
   function handleSaveVault() {
@@ -44,7 +52,11 @@ export default function VaultPage() {
   function handleDelete(id: string) {
     deleteVault(id);
     setVaults(getVaults());
-    if (selectedVault?.id === id) setSelectedVault(null);
+    if (selectedVault?.id === id) {
+      setSelectedVault(null);
+      clearActiveVaultId();
+      setActiveVaultIdState(null);
+    }
     showToast('Vault supprimé', 'info');
   }
 
@@ -52,6 +64,8 @@ export default function VaultPage() {
     setSelectedVault(vault);
     setActiveLetter(vault.offsetLetter);
     setActiveKey(vault.key);
+    setActiveVaultId(vault.id);
+    setActiveVaultIdState(vault.id);
     showToast(`Vault "${vault.name}" activé`, 'success');
   }
 
@@ -152,6 +166,7 @@ export default function VaultPage() {
                   vault={vault}
                   onAccess={handleAccess}
                   onDelete={handleDelete}
+                  isActive={vault.id === activeVaultId}
                 />
               ))}
               <button

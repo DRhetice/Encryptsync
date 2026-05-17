@@ -1,17 +1,24 @@
 'use client';
 
-import { useState } from 'react';
-import { Lock, ClipboardPaste, Key, Eye, EyeOff, SlidersHorizontal, LockOpen, Type, Download, Copy, ShieldCheck } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Lock, ClipboardPaste, Key, Eye, EyeOff, SlidersHorizontal, LockOpen, Type, Download, Copy, ShieldCheck, Vault, ChevronDown, ChevronUp } from 'lucide-react';
 import SecurityBar from '@/components/SecurityBar';
 import { useToast } from '@/components/Toast';
-import { calculateShift, decrypt } from '@/lib/cipherEngine';
+import { calculateShift, decrypt, decryptStandard, decryptHybrid } from '@/lib/cipherEngine';
 import { copyToClipboard } from '@/lib/exportKey';
+import { getActiveKey, getActiveLetter, getActiveVaultId, getVaults, setActiveKey, setActiveLetter, setActiveVaultId, VaultItem } from '@/lib/storage';
 
 const PROTOCOL_OPTIONS = [
   'César Dynamique (Ponctuation)',
   'César Standard',
   'Mode Hybride',
 ];
+
+function applyDecrypt(ciphertext: string, shift: number, protocol: string): string {
+  if (protocol === 'César Standard') return decryptStandard(ciphertext, shift);
+  if (protocol === 'Mode Hybride') return decryptHybrid(ciphertext, shift);
+  return decrypt(ciphertext, shift);
+}
 
 export default function DecryptPage() {
   const [ciphertext, setCiphertext] = useState('');
@@ -20,13 +27,35 @@ export default function DecryptPage() {
   const [plaintext, setPlaintext] = useState('');
   const [protocol, setProtocol] = useState(PROTOCOL_OPTIONS[0]);
   const [integrity, setIntegrity] = useState(0);
+  const [vaults, setVaults] = useState<VaultItem[]>([]);
+  const [activeVaultId, setActiveVaultIdState] = useState<string | null>(null);
+  const [showVaults, setShowVaults] = useState(false);
   const { showToast } = useToast();
+
+  useEffect(() => {
+    const key = getActiveKey() || getActiveLetter();
+    if (key) setKeyInput(key);
+    const all = getVaults();
+    setVaults(all);
+    const vid = getActiveVaultId();
+    setActiveVaultIdState(vid);
+  }, []);
+
+  function handleLoadVault(vault: VaultItem) {
+    setKeyInput(vault.key);
+    setActiveKey(vault.key);
+    setActiveLetter(vault.offsetLetter);
+    setActiveVaultId(vault.id);
+    setActiveVaultIdState(vault.id);
+    setShowVaults(false);
+    showToast(`Vault "${vault.name}" chargé`, 'success');
+  }
 
   function handleDecrypt() {
     if (!ciphertext) { showToast('Aucun texte à déchiffrer', 'error'); return; }
     if (!keyInput) { showToast('Clé manquante — saisissez votre clé', 'error'); return; }
     const shift = calculateShift(keyInput);
-    const result = decrypt(ciphertext, shift);
+    const result = applyDecrypt(ciphertext, shift, protocol);
     setPlaintext(result);
     setIntegrity(result.length > 0 ? 100 : 0);
     showToast('Déchiffrement réussi !', 'success');
@@ -55,6 +84,8 @@ export default function DecryptPage() {
     URL.revokeObjectURL(url);
   }
 
+  const activeVault = vaults.find(v => v.id === activeVaultId);
+
   return (
     <div className="px-4 md:px-12 lg:px-[48px] py-8 max-w-[1400px] mx-auto">
       {/* Header */}
@@ -70,7 +101,6 @@ export default function DecryptPage() {
         </p>
       </div>
 
-      {/* Décoratif */}
       <div className="fixed pointer-events-none z-0 top-20 left-4" style={{ width: 300, height: 300, background: 'radial-gradient(circle, rgba(0,242,255,0.06) 0%, transparent 70%)' }} />
       <div className="fixed pointer-events-none z-0 bottom-20 right-4" style={{ width: 250, height: 250, background: 'radial-gradient(circle, rgba(68,246,163,0.05) 0%, transparent 70%)' }} />
 
@@ -89,7 +119,7 @@ export default function DecryptPage() {
               </div>
               <button
                 onClick={handlePaste}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-[0.25rem] text-xs transition-colors hover:bg-[rgba(0,242,255,0.1)]"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-[0.24rem] text-xs transition-colors hover:bg-[rgba(0,242,255,0.1)]"
                 style={{ border: '1px solid rgba(0,242,255,0.3)', color: '#00f2ff', fontFamily: 'Manrope, sans-serif' }}
               >
                 <ClipboardPaste size={14} />
@@ -114,14 +144,57 @@ export default function DecryptPage() {
             />
           </div>
 
-          {/* Decryption Key */}
+          {/* Decryption Key + Vault picker */}
           <div className="glass-panel rounded-[0.5rem] p-4 fade-up fade-up-3">
-            <div className="flex items-center gap-2 mb-2">
-              <Key size={16} color="#00f2ff" />
-              <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
-                Decryption Key
-              </span>
+            <div className="flex items-center justify-between mb-2 gap-2">
+              <div className="flex items-center gap-2">
+                <Key size={16} color="#00f2ff" />
+                <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                  Decryption Key
+                </span>
+              </div>
+              {vaults.length > 0 && (
+                <button
+                  onClick={() => setShowVaults(v => !v)}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-[0.24rem] text-[10px] transition-colors hover:bg-[rgba(68,246,163,0.1)]"
+                  style={{ border: '1px solid rgba(68,246,163,0.25)', color: '#44f6a3', fontFamily: 'Manrope, sans-serif' }}
+                >
+                  <Vault size={12} />
+                  Vaults
+                  {showVaults ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                </button>
+              )}
             </div>
+
+            {/* Vault quick-picker */}
+            {showVaults && (
+              <div
+                className="mb-3 rounded-[0.25rem] overflow-hidden"
+                style={{ border: '1px solid rgba(68,246,163,0.15)', background: 'rgba(68,246,163,0.03)' }}
+              >
+                {vaults.map(vault => (
+                  <button
+                    key={vault.id}
+                    onClick={() => handleLoadVault(vault)}
+                    className="w-full flex items-center justify-between px-3 py-2 text-left transition-colors hover:bg-[rgba(68,246,163,0.08)]"
+                    style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}
+                  >
+                    <div className="flex items-center gap-2">
+                      {vault.id === activeVaultId && (
+                        <div className="w-1.5 h-1.5 rounded-full" style={{ background: '#44f6a3', flexShrink: 0 }} />
+                      )}
+                      <span className="text-xs font-medium" style={{ color: '#e1e2e7', fontFamily: 'Space Grotesk, sans-serif' }}>
+                        {vault.name}
+                      </span>
+                    </div>
+                    <span className="text-[10px]" style={{ color: '#849495', fontFamily: 'monospace' }}>
+                      {vault.key.length > 8 ? vault.key.slice(0, 8) + '…' : vault.key}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className="flex items-center gap-2">
               <input
                 type={showKey ? 'text' : 'password'}
@@ -133,7 +206,7 @@ export default function DecryptPage() {
               />
               <button
                 onClick={() => setShowKey(v => !v)}
-                className="p-1.5 rounded-[0.25rem] transition-colors hover:bg-[rgba(255,255,255,0.05)] flex-shrink-0"
+                className="p-1.5 rounded-[0.24rem] transition-colors hover:bg-[rgba(255,255,255,0.05)] flex-shrink-0"
               >
                 {showKey
                   ? <EyeOff size={18} color="#849495" />
@@ -143,7 +216,10 @@ export default function DecryptPage() {
             </div>
             {keyInput && (
               <p className="text-[11px] mt-1.5" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
-                Décalage : {calculateShift(keyInput)}
+                Décalage : <span style={{ color: '#00f2ff' }}>{calculateShift(keyInput)}</span>
+                {activeVault && (
+                  <span style={{ color: '#44f6a3' }}> — vault : {activeVault.name}</span>
+                )}
               </p>
             )}
           </div>
@@ -166,12 +242,19 @@ export default function DecryptPage() {
                 <option key={opt} value={opt} style={{ background: '#1d2023' }}>{opt}</option>
               ))}
             </select>
+            <p className="text-[11px] mt-2" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+              {protocol === 'César Dynamique (Ponctuation)'
+                ? 'Pivot sur "." — utiliser si le message a été chiffré avec ce mode.'
+                : protocol === 'Mode Hybride'
+                ? 'Pivot sur toute ponctuation (. , ! ? ; : - /) — doit correspondre au chiffrement.'
+                : 'Décalage fixe, aucun pivot — utiliser si chiffré en mode Standard.'}
+            </p>
           </div>
 
           {/* Bouton DECRYPT */}
           <button
             onClick={handleDecrypt}
-            className="btn-shimmer w-full py-4 rounded-[0.25rem] font-bold text-base flex items-center justify-center gap-2 transition-all active:scale-[0.98] fade-up fade-up-4"
+            className="btn-shimmer w-full py-4 rounded-[0.24rem] font-bold text-base flex items-center justify-center gap-2 transition-all active:scale-[0.98] fade-up fade-up-4"
             style={{
               background: '#00f2ff',
               color: '#00363a',
@@ -199,10 +282,10 @@ export default function DecryptPage() {
               <div className="flex gap-1">
                 {plaintext && (
                   <>
-                    <button onClick={handleDownload} className="p-1.5 rounded-[0.25rem] hover:bg-[rgba(68,246,163,0.1)] transition-colors">
+                    <button onClick={handleDownload} className="p-1.5 rounded-[0.24rem] hover:bg-[rgba(68,246,163,0.1)] transition-colors">
                       <Download size={16} color="#44f6a3" />
                     </button>
-                    <button onClick={handleCopy} className="p-1.5 rounded-[0.25rem] hover:bg-[rgba(68,246,163,0.1)] transition-colors">
+                    <button onClick={handleCopy} className="p-1.5 rounded-[0.24rem] hover:bg-[rgba(68,246,163,0.1)] transition-colors">
                       <Copy size={16} color="#44f6a3" />
                     </button>
                   </>

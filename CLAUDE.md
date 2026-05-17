@@ -1,1 +1,2 @@
 @AGENTS.md
+@FEATURES.md

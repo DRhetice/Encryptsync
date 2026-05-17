@@ -19,7 +19,13 @@
       "Bash(npm run *)",
       "Bash(Dockerfile)",
       "Bash(\\\\.dockerignore\")",
-      "PowerShell(Get-ChildItem \"D:\\\\MES ENTREPRISE\\\\RH\\\\Mes Projets\\\\cryptosync\\\\\" -Name | Where-Object { $_ -match \"next.config|Dockerfile|dockerignore|tsconfig\" })"
+      "PowerShell(Get-ChildItem \"D:\\\\MES ENTREPRISE\\\\RH\\\\Mes Projets\\\\cryptosync\\\\\" -Name | Where-Object { $_ -match \"next.config|Dockerfile|dockerignore|tsconfig\" })",
+      "Bash(Get-ChildItem -Path \"D:\\\\MES ENTREPRISE\\\\RH\\\\Mes Projets\\\\cryptosync\" -Recurse -Directory)",
+      "Bash(Select-Object FullName)",
+      "Bash(Sort-Object FullName)",
+      "Bash(Get-ChildItem -Recurse -File)",
+      "Bash(npx tsc *)",
+      "Bash(npx next *)"
     ]
   }
 }

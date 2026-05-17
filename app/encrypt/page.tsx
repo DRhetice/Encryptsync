@@ -1,43 +1,58 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { KeyRound, PenLine, Lock, ArrowRightFromLine, Copy, Info } from 'lucide-react';
+import { KeyRound, PenLine, Lock, ArrowRightFromLine, Copy, Info, SlidersHorizontal, Vault } from 'lucide-react';
 import SecurityBar from '@/components/SecurityBar';
 import { useToast } from '@/components/Toast';
-import { calculateShift, encrypt } from '@/lib/cipherEngine';
+import { calculateShift, encrypt, encryptStandard, encryptHybrid } from '@/lib/cipherEngine';
 import { copyToClipboard } from '@/lib/exportKey';
-import { getActiveLetter } from '@/lib/storage';
+import { getActiveKey, getActiveLetter, getActiveVaultId, getVaults } from '@/lib/storage';
+
+const PROTOCOL_OPTIONS = [
+  'César Dynamique (Ponctuation)',
+  'César Standard',
+  'Mode Hybride',
+];
+
+function applyEncrypt(plaintext: string, shift: number, protocol: string): string {
+  if (protocol === 'César Standard') return encryptStandard(plaintext, shift);
+  if (protocol === 'Mode Hybride') return encryptHybrid(plaintext, shift);
+  return encrypt(plaintext, shift);
+}
 
 export default function EncryptPage() {
   const [plaintext, setPlaintext] = useState('');
   const [ciphertext, setCiphertext] = useState('');
-  const [keyLetter, setKeyLetter] = useState('A');
   const [keyInput, setKeyInput] = useState('');
+  const [protocol, setProtocol] = useState(PROTOCOL_OPTIONS[0]);
+  const [activeVaultName, setActiveVaultName] = useState<string | null>(null);
   const { showToast } = useToast();
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const saved = getActiveLetter();
-    setKeyLetter(saved);
-    setKeyInput(saved);
+    const key = getActiveKey() || getActiveLetter();
+    setKeyInput(key);
+    const vid = getActiveVaultId();
+    if (vid) {
+      const vault = getVaults().find(v => v.id === vid);
+      if (vault) setActiveVaultName(vault.name);
+    }
   }, []);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       if (!plaintext) { setCiphertext(''); return; }
-      const effectiveKey = keyInput || keyLetter;
-      const shift = calculateShift(effectiveKey);
-      setCiphertext(encrypt(plaintext, shift));
+      const shift = calculateShift(keyInput);
+      setCiphertext(applyEncrypt(plaintext, shift, protocol));
     }, 300);
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [plaintext, keyInput, keyLetter]);
+  }, [plaintext, keyInput, protocol]);
 
   function handleEncryptNow() {
     if (!plaintext) { showToast('Aucun texte à chiffrer', 'error'); return; }
-    const effectiveKey = keyInput || keyLetter;
-    const shift = calculateShift(effectiveKey);
-    setCiphertext(encrypt(plaintext, shift));
+    const shift = calculateShift(keyInput);
+    setCiphertext(applyEncrypt(plaintext, shift, protocol));
     showToast('Chiffrement appliqué !', 'success');
   }
 
@@ -51,6 +66,8 @@ export default function EncryptPage() {
     ? Math.min(100, 40 + plaintext.length * 1.5 + new Set(plaintext).size)
     : 0;
 
+  const shift = calculateShift(keyInput);
+
   return (
     <div className="px-4 md:px-12 lg:px-[48px] py-8 max-w-[1400px] mx-auto">
       {/* Header */}
@@ -60,7 +77,7 @@ export default function EncryptPage() {
             className="text-[10px] px-2 py-0.5 rounded-sm uppercase tracking-widest font-medium"
             style={{ background: 'rgba(0,242,255,0.1)', color: '#00f2ff', fontFamily: 'Manrope, sans-serif' }}
           >
-            Protocol: AES-256
+            Protocol: César Cipher
           </span>
           <span
             className="text-[10px] px-2 py-0.5 rounded-sm uppercase tracking-widest font-medium"
@@ -68,6 +85,15 @@ export default function EncryptPage() {
           >
             Live Status: Active
           </span>
+          {activeVaultName && (
+            <span
+              className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-sm uppercase tracking-widest font-medium"
+              style={{ background: 'rgba(68,246,163,0.08)', color: '#44f6a3', border: '1px solid rgba(68,246,163,0.25)', fontFamily: 'Manrope, sans-serif' }}
+            >
+              <Vault size={10} />
+              {activeVaultName}
+            </span>
+          )}
         </div>
         <h1
           className="text-3xl md:text-4xl font-bold tracking-tight mb-1"
@@ -76,7 +102,7 @@ export default function EncryptPage() {
           CRYPTER_DATA
         </h1>
         <p style={{ color: '#849495', fontFamily: 'Manrope, sans-serif', fontSize: 14 }}>
-          Chiffrez votre message avec le décalage César dynamique. Le point "." déclenche un pivot de clé.
+          Chiffrez votre message avec le décalage César. Sélectionnez le même protocole que votre correspondant.
         </p>
       </div>
 
@@ -84,7 +110,7 @@ export default function EncryptPage() {
         {/* Colonne gauche — 7/12 */}
         <div className="lg:col-span-7 flex flex-col gap-5">
 
-          {/* Clé ad-hoc */}
+          {/* Clé */}
           <div className="glass-panel rounded-[0.5rem] p-4 fade-up fade-up-1">
             <div className="flex items-center gap-2 mb-2">
               <KeyRound size={16} color="#00f2ff" />
@@ -96,7 +122,7 @@ export default function EncryptPage() {
               type="text"
               value={keyInput}
               onChange={e => setKeyInput(e.target.value.toUpperCase())}
-              placeholder={`Clé active : ${keyLetter} (depuis Generator)`}
+              placeholder="Clé partagée (lettre ou mot)"
               className="w-full bg-transparent outline-none text-sm font-medium"
               style={{
                 fontFamily: 'monospace',
@@ -108,9 +134,29 @@ export default function EncryptPage() {
             />
             {keyInput && (
               <p className="text-[11px] mt-1" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
-                Décalage calculé : {calculateShift(keyInput)}
+                Décalage calculé : <span style={{ color: '#00f2ff' }}>{shift}</span>
               </p>
             )}
+          </div>
+
+          {/* Protocole */}
+          <div className="glass-panel rounded-[0.5rem] p-4 fade-up fade-up-1">
+            <div className="flex items-center gap-2 mb-2">
+              <SlidersHorizontal size={16} color="#00f2ff" />
+              <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                Protocol Strategy
+              </span>
+            </div>
+            <select
+              value={protocol}
+              onChange={e => setProtocol(e.target.value)}
+              className="w-full bg-transparent outline-none text-sm py-1"
+              style={{ color: '#e1e2e7', fontFamily: 'Manrope, sans-serif', cursor: 'pointer' }}
+            >
+              {PROTOCOL_OPTIONS.map(opt => (
+                <option key={opt} value={opt} style={{ background: '#1d2023' }}>{opt}</option>
+              ))}
+            </select>
           </div>
 
           {/* INPUT_PLAINTEXT */}
@@ -167,10 +213,14 @@ export default function EncryptPage() {
             <Info size={18} color="#00f2ff" className="flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-xs font-semibold mb-0.5" style={{ color: '#00f2ff', fontFamily: 'Space Grotesk, sans-serif' }}>
-                Mode actif : Dernier caractère + Ponctuation adaptative
+                {protocol === 'César Dynamique (Ponctuation)'
+                  ? 'Mode actif : Pivot sur "." uniquement'
+                  : protocol === 'Mode Hybride'
+                  ? 'Mode actif : Pivot sur toute ponctuation (. , ! ? ; : - /)'
+                  : 'Mode actif : Décalage fixe — aucun pivot'}
               </p>
               <p className="text-xs" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
-                Chaque point "." pivote le décalage vers la position de la dernière lettre chiffrée +1.
+                Votre correspondant doit utiliser le même protocole pour déchiffrer.
               </p>
             </div>
           </div>
