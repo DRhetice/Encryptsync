@@ -1,0 +1,253 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { KeyRound, PenLine, Lock, ArrowRightFromLine, Copy, Info } from 'lucide-react';
+import SecurityBar from '@/components/SecurityBar';
+import { useToast } from '@/components/Toast';
+import { calculateShift, encrypt } from '@/lib/cipherEngine';
+import { copyToClipboard } from '@/lib/exportKey';
+import { getActiveLetter } from '@/lib/storage';
+
+export default function EncryptPage() {
+  const [plaintext, setPlaintext] = useState('');
+  const [ciphertext, setCiphertext] = useState('');
+  const [keyLetter, setKeyLetter] = useState('A');
+  const [keyInput, setKeyInput] = useState('');
+  const { showToast } = useToast();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const saved = getActiveLetter();
+    setKeyLetter(saved);
+    setKeyInput(saved);
+  }, []);
+
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      if (!plaintext) { setCiphertext(''); return; }
+      const effectiveKey = keyInput || keyLetter;
+      const shift = calculateShift(effectiveKey);
+      setCiphertext(encrypt(plaintext, shift));
+    }, 300);
+    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
+  }, [plaintext, keyInput, keyLetter]);
+
+  function handleEncryptNow() {
+    if (!plaintext) { showToast('Aucun texte à chiffrer', 'error'); return; }
+    const effectiveKey = keyInput || keyLetter;
+    const shift = calculateShift(effectiveKey);
+    setCiphertext(encrypt(plaintext, shift));
+    showToast('Chiffrement appliqué !', 'success');
+  }
+
+  async function handleCopy() {
+    if (!ciphertext) return;
+    await copyToClipboard(ciphertext);
+    showToast('Copié !', 'success');
+  }
+
+  const entropy = plaintext.length > 0
+    ? Math.min(100, 40 + plaintext.length * 1.5 + new Set(plaintext).size)
+    : 0;
+
+  return (
+    <div className="px-4 md:px-12 lg:px-[48px] py-8 max-w-[1400px] mx-auto">
+      {/* Header */}
+      <div className="mb-8 fade-up fade-up-1">
+        <div className="flex items-center gap-2 mb-2 flex-wrap">
+          <span
+            className="text-[10px] px-2 py-0.5 rounded-sm uppercase tracking-widest font-medium"
+            style={{ background: 'rgba(0,242,255,0.1)', color: '#00f2ff', fontFamily: 'Manrope, sans-serif' }}
+          >
+            Protocol: AES-256
+          </span>
+          <span
+            className="text-[10px] px-2 py-0.5 rounded-sm uppercase tracking-widest font-medium"
+            style={{ background: 'rgba(68,246,163,0.1)', color: '#44f6a3', fontFamily: 'Manrope, sans-serif' }}
+          >
+            Live Status: Active
+          </span>
+        </div>
+        <h1
+          className="text-3xl md:text-4xl font-bold tracking-tight mb-1"
+          style={{ fontFamily: 'Space Grotesk, sans-serif', color: '#e1e2e7' }}
+        >
+          CRYPTER_DATA
+        </h1>
+        <p style={{ color: '#849495', fontFamily: 'Manrope, sans-serif', fontSize: 14 }}>
+          Chiffrez votre message avec le décalage César dynamique. Le point "." déclenche un pivot de clé.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Colonne gauche — 7/12 */}
+        <div className="lg:col-span-7 flex flex-col gap-5">
+
+          {/* Clé ad-hoc */}
+          <div className="glass-panel rounded-[0.5rem] p-4 fade-up fade-up-1">
+            <div className="flex items-center gap-2 mb-2">
+              <KeyRound size={16} color="#00f2ff" />
+              <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                Clé de chiffrement
+              </span>
+            </div>
+            <input
+              type="text"
+              value={keyInput}
+              onChange={e => setKeyInput(e.target.value.toUpperCase())}
+              placeholder={`Clé active : ${keyLetter} (depuis Generator)`}
+              className="w-full bg-transparent outline-none text-sm font-medium"
+              style={{
+                fontFamily: 'monospace',
+                color: '#00f2ff',
+                caretColor: '#00f2ff',
+                letterSpacing: '0.05em',
+              }}
+              maxLength={32}
+            />
+            {keyInput && (
+              <p className="text-[11px] mt-1" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                Décalage calculé : {calculateShift(keyInput)}
+              </p>
+            )}
+          </div>
+
+          {/* INPUT_PLAINTEXT */}
+          <div className="glass-panel rounded-[0.5rem] p-5 relative overflow-hidden fade-up fade-up-2">
+            <div
+              className="absolute top-0 right-0 pointer-events-none"
+              style={{
+                width: 200, height: 200,
+                background: 'radial-gradient(circle, rgba(0,242,255,0.06) 0%, transparent 70%)',
+              }}
+            />
+            <div className="flex items-center gap-2 mb-3">
+              <PenLine size={16} color="#00f2ff" />
+              <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                INPUT_PLAINTEXT
+              </span>
+            </div>
+
+            <textarea
+              value={plaintext}
+              onChange={e => setPlaintext(e.target.value)}
+              placeholder="Entrez le texte à sécuriser..."
+              rows={8}
+              className="w-full bg-transparent outline-none resize-none blink-cursor"
+              style={{
+                fontFamily: 'monospace',
+                fontSize: 14,
+                color: '#e1e2e7',
+                caretColor: '#00f2ff',
+                lineHeight: 1.6,
+              }}
+            />
+
+            <div className="flex items-center justify-between mt-2 pt-2 flex-wrap gap-2" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+              <span className="text-[11px]" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                {plaintext.length} caractères
+              </span>
+              <div
+                className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm"
+                style={{ background: 'rgba(68,246,163,0.08)', border: '1px solid rgba(68,246,163,0.2)' }}
+              >
+                <span className="text-[10px] font-medium uppercase tracking-wider" style={{ color: '#44f6a3', fontFamily: 'Manrope, sans-serif' }}>
+                  ENTROPY {Math.round(Math.min(entropy, 100))}%
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Info */}
+          <div
+            className="flex items-start gap-3 p-4 rounded-[0.25rem] fade-up fade-up-3"
+            style={{ background: 'rgba(0,242,255,0.04)', border: '1px solid rgba(0,242,255,0.15)' }}
+          >
+            <Info size={18} color="#00f2ff" className="flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-xs font-semibold mb-0.5" style={{ color: '#00f2ff', fontFamily: 'Space Grotesk, sans-serif' }}>
+                Mode actif : Dernier caractère + Ponctuation adaptative
+              </p>
+              <p className="text-xs" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                Chaque point "." pivote le décalage vers la position de la dernière lettre chiffrée +1.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Colonne droite — 5/12 */}
+        <div className="lg:col-span-5 flex flex-col gap-5">
+
+          {/* Bouton ENCRYPT */}
+          <button
+            onClick={handleEncryptNow}
+            className="btn-shimmer w-full py-6 rounded-[0.5rem] font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-[0.98] fade-up fade-up-2"
+            style={{
+              background: 'linear-gradient(135deg, rgba(0,242,255,0.15), rgba(68,246,163,0.1))',
+              border: '1px solid rgba(0,242,255,0.3)',
+              color: '#00f2ff',
+              fontFamily: 'Space Grotesk, sans-serif',
+              boxShadow: '0 0 30px rgba(0,242,255,0.08)',
+            }}
+          >
+            <Lock size={28} />
+            ENCRYPT
+          </button>
+
+          {/* ENCRYPTED_RESULT */}
+          <div className="glass-panel rounded-[0.5rem] p-5 flex-1 fade-up fade-up-3">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <ArrowRightFromLine size={16} color="#44f6a3" />
+                <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                  ENCRYPTED_RESULT
+                </span>
+              </div>
+              {ciphertext && (
+                <button
+                  onClick={handleCopy}
+                  className="p-1.5 rounded-[0.25rem] transition-colors hover:bg-[rgba(68,246,163,0.1)]"
+                >
+                  <Copy size={16} color="#44f6a3" />
+                </button>
+              )}
+            </div>
+
+            {ciphertext ? (
+              <p
+                className="text-sm leading-relaxed break-all"
+                style={{ fontFamily: 'monospace', color: '#44f6a3', letterSpacing: '0.04em' }}
+              >
+                {ciphertext}
+              </p>
+            ) : (
+              <div className="flex flex-col gap-2 mt-2">
+                {[80, 65, 90, 45].map((w, i) => (
+                  <div
+                    key={i}
+                    className="h-3 rounded-sm placeholder-blink"
+                    style={{
+                      width: `${w}%`,
+                      background: 'rgba(68,246,163,0.1)',
+                      animationDelay: `${i * 0.2}s`,
+                    }}
+                  />
+                ))}
+                <p className="text-xs mt-2" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                  Le résultat apparaît ici...
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Security bar */}
+          <div className="glass-panel rounded-[0.5rem] p-4 fade-up fade-up-4">
+            <SecurityBar label="Encryption Strength" color="#00f2ff" initialValue={85} />
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}

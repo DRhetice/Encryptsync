@@ -2,7 +2,21 @@
   "permissions": {
     "allow": [
       "Bash(Get-ChildItem \"D:\\\\MES ENTREPRISE\\\\RH\\\\Mes Projets\\\\cryptosync\")",
-      "Bash(Select-Object Name, Length, LastWriteTime)"
+      "Bash(Select-Object Name, Length, LastWriteTime)",
+      "PowerShell($pages = @\\('/', '/encrypt', '/decrypt', '/vault'\\); foreach \\($p in $pages\\) { $r = Invoke-WebRequest \"http://localhost:3000$p\" -UseBasicParsing -ErrorAction SilentlyContinue; Write-Host \"$p -> $\\($r.StatusCode\\)\" })",
+      "Bash(node *)",
+      "PowerShell($r = Invoke-WebRequest \"http://localhost:3000/manifest.json\" -UseBasicParsing; \\($r.Content | ConvertFrom-Json\\).name; \\($r.Content | ConvertFrom-Json\\).icons.Count)",
+      "PowerShell($r = Invoke-WebRequest \"http://localhost:3000/sw.js\" -UseBasicParsing; Write-Host \"SW status: $\\($r.StatusCode\\)\"; Write-Host \"SW size: $\\($r.Content.Length\\) bytes\")",
+      "PowerShell(New-Item *)",
+      "PowerShell(netstat *)",
+      "PowerShell(Stop-Process *)",
+      "PowerShell(Set-Location \"D:\\\\MES ENTREPRISE\\\\RH\\\\Mes Projets\\\\cryptosync\"; $env:PORT = \"3001\"; npx next start 2>&1 | Select-Object -First 10)",
+      "PowerShell(Set-Location \"D:\\\\MES ENTREPRISE\\\\RH\\\\Mes Projets\\\\cryptosync\"; $env:PORT = \"3001\"; npx next start)",
+      "Bash(Get-ChildItem -Path \"D:\\\\MES ENTREPRISE\\\\RH\\\\Mes Projets\\\\cryptosync\" -Force)",
+      "Bash(Select-Object Name, FullName)",
+      "Bash(npm install *)",
+      "Bash(npm list *)",
+      "Bash(npm run *)"
     ]
   }
 }

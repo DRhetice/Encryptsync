@@ -1,0 +1,154 @@
+import { calculateShift, encrypt, decrypt, generateStyleCode, generateStreamKey } from '@/lib/cipherEngine';
+
+describe('calculateShift', () => {
+  it('A → shift 1 (1-indexed)', () => {
+    expect(calculateShift('A')).toBe(1);
+  });
+
+  it('AMI → (1+13+9) % 26 = 23', () => {
+    expect(calculateShift('AMI')).toBe(23);
+  });
+
+  it('case-insensitive', () => {
+    expect(calculateShift('ami')).toBe(calculateShift('AMI'));
+  });
+
+  it('Z → 26 % 26 = 0', () => {
+    expect(calculateShift('Z')).toBe(0);
+  });
+
+  it('empty key → 0', () => {
+    expect(calculateShift('')).toBe(0);
+  });
+
+  it('ignores non-letter characters', () => {
+    expect(calculateShift('A1!')).toBe(calculateShift('A'));
+  });
+});
+
+describe('encrypt', () => {
+  it('spec example phrase 1: "je t\'aime" with shift=1 → "kf u\'bjnf"', () => {
+    expect(encrypt("je t'aime", 1)).toBe("kf u'bjnf");
+  });
+
+  it('point pivote le shift — round trip', () => {
+    const plain = "je t'aime. tu es tout pour moi.";
+    const shift = calculateShift('A');
+    const cipher = encrypt(plain, shift);
+    expect(decrypt(cipher, shift)).toBe(plain);
+  });
+
+  it('aucune modification des espaces, apostrophes, virgules', () => {
+    const result = encrypt("a, b! c", 1);
+    expect(result).toBe('b, c! d');
+  });
+
+  it('seul le point déclenche le pivot', () => {
+    // virgule et point d'exclamation NE pivotent PAS
+    const r1 = encrypt("ab,cd", 1);
+    const r2 = encrypt("ab.cd", 1);
+    expect(r1[3]).toBe('d'); // c décalé par shift=1 → d, pas de pivot
+    // Après le "." dans r2, le shift pivot depuis 'b'(idx=1), nouveau shift=(1+1)%26=2
+    expect(r2[3]).toBe('e'); // c(idx=2) + 2 = e
+  });
+
+  it('shift 0 → texte inchangé', () => {
+    expect(encrypt('hello', 0)).toBe('hello');
+  });
+
+  it('output toujours en minuscules', () => {
+    const result = encrypt('ABC', 1);
+    expect(result).toBe(result.toLowerCase());
+  });
+
+  it('wrap autour de z → a', () => {
+    // z(25) + 1 = 26 % 26 = 0 → a
+    expect(encrypt('z', 1)).toBe('a');
+  });
+
+  it('chiffre multiple phrases avec pivots corrects', () => {
+    // key=A, shift=1
+    // "ab." → a(0)+1=b, b(1)+1=c, '.'; last='b'(idx=1), new_shift=(1+1)=2
+    // "ab" (suite) → a(0)+2=c, b(1)+2=d
+    const result = encrypt('ab.ab', 1);
+    expect(result).toBe('bc.cd');
+  });
+});
+
+describe('decrypt', () => {
+  it('inverse exact de encrypt', () => {
+    const texts = [
+      "bonjour monde",
+      "salut, comment ca va?",
+      "test avec points. plusieurs phrases. et encore.",
+      "chiffrement. cesar. dynamique.",
+    ];
+    for (const t of texts) {
+      const shift = calculateShift('AMI');
+      expect(decrypt(encrypt(t, shift), shift)).toBe(t);
+    }
+  });
+
+  it('pivot sur plaintext recalculé (pas ciphertext)', () => {
+    const plain = "ab.cd";
+    const shift = 1;
+    const cipher = encrypt(plain, shift);
+    const back = decrypt(cipher, shift);
+    expect(back).toBe(plain);
+  });
+
+  it('shift 0 → inchangé', () => {
+    expect(decrypt('hello', 0)).toBe('hello');
+  });
+
+  it('wrap z côté déchiffrement', () => {
+    // a(0) - 1 + 26 = 25 → z
+    expect(decrypt('a', 1)).toBe('z');
+  });
+});
+
+describe('round-trip exhaustif', () => {
+  const KEYS = ['A', 'Z', 'AMI', 'SECRET', 'HELLO', 'XYZ'];
+  const TEXTS = [
+    'simple test',
+    "avec. plusieurs. points.",
+    "ponctuation: virgule, tiret-et_underscore!",
+    "chiffres 123 et lettres abc",
+    'zzz wrap around aaa',
+  ];
+
+  for (const key of KEYS) {
+    for (const text of TEXTS) {
+      it(`key="${key}" text="${text.slice(0, 20)}..."`, () => {
+        const shift = calculateShift(key);
+        expect(decrypt(encrypt(text, shift), shift)).toBe(text);
+      });
+    }
+  }
+});
+
+describe('generateStyleCode', () => {
+  it('retourne string non vide', () => {
+    expect(generateStyleCode('A', 'A').length).toBeGreaterThan(0);
+  });
+
+  it('contient -SYNC', () => {
+    expect(generateStyleCode('SECRET', 'S')).toContain('-SYNC');
+  });
+
+  it('commence par #', () => {
+    expect(generateStyleCode('A', 'A')).toMatch(/^#/);
+  });
+});
+
+describe('generateStreamKey', () => {
+  it('retourne string non vide', () => {
+    expect(generateStreamKey('A', 1).length).toBeGreaterThan(0);
+  });
+
+  it('contient CIPHER et SYNC', () => {
+    const key = generateStreamKey('A', 1);
+    expect(key).toContain('CIPHER');
+    expect(key).toContain('SYNC');
+  });
+});

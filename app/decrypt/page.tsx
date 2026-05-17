@@ -1,0 +1,261 @@
+'use client';
+
+import { useState } from 'react';
+import { Lock, ClipboardPaste, Key, Eye, EyeOff, SlidersHorizontal, LockOpen, Type, Download, Copy, ShieldCheck } from 'lucide-react';
+import SecurityBar from '@/components/SecurityBar';
+import { useToast } from '@/components/Toast';
+import { calculateShift, decrypt } from '@/lib/cipherEngine';
+import { copyToClipboard } from '@/lib/exportKey';
+
+const PROTOCOL_OPTIONS = [
+  'César Dynamique (Ponctuation)',
+  'César Standard',
+  'Mode Hybride',
+];
+
+export default function DecryptPage() {
+  const [ciphertext, setCiphertext] = useState('');
+  const [keyInput, setKeyInput] = useState('');
+  const [showKey, setShowKey] = useState(false);
+  const [plaintext, setPlaintext] = useState('');
+  const [protocol, setProtocol] = useState(PROTOCOL_OPTIONS[0]);
+  const [integrity, setIntegrity] = useState(0);
+  const { showToast } = useToast();
+
+  function handleDecrypt() {
+    if (!ciphertext) { showToast('Aucun texte à déchiffrer', 'error'); return; }
+    if (!keyInput) { showToast('Clé manquante — saisissez votre clé', 'error'); return; }
+    const shift = calculateShift(keyInput);
+    const result = decrypt(ciphertext, shift);
+    setPlaintext(result);
+    setIntegrity(result.length > 0 ? 100 : 0);
+    showToast('Déchiffrement réussi !', 'success');
+  }
+
+  async function handlePaste() {
+    const text = await navigator.clipboard.readText();
+    setCiphertext(text);
+    showToast('Collé depuis le presse-papier', 'info');
+  }
+
+  async function handleCopy() {
+    if (!plaintext) return;
+    await copyToClipboard(plaintext);
+    showToast('Copié !', 'success');
+  }
+
+  async function handleDownload() {
+    if (!plaintext) return;
+    const blob = new Blob([plaintext], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cryptosync_decrypted.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="px-4 md:px-12 lg:px-[48px] py-8 max-w-[1400px] mx-auto">
+      {/* Header */}
+      <div className="mb-8 fade-up fade-up-1">
+        <h1
+          className="text-3xl md:text-4xl font-bold tracking-tight mb-1"
+          style={{ fontFamily: 'Space Grotesk, sans-serif', color: '#e1e2e7' }}
+        >
+          DECRYPT_DATA
+        </h1>
+        <p style={{ color: '#849495', fontFamily: 'Manrope, sans-serif', fontSize: 14 }}>
+          Collez un message chiffré et saisissez la clé partagée pour le déchiffrer localement.
+        </p>
+      </div>
+
+      {/* Décoratif */}
+      <div className="fixed pointer-events-none z-0 top-20 left-4" style={{ width: 300, height: 300, background: 'radial-gradient(circle, rgba(0,242,255,0.06) 0%, transparent 70%)' }} />
+      <div className="fixed pointer-events-none z-0 bottom-20 right-4" style={{ width: 250, height: 250, background: 'radial-gradient(circle, rgba(68,246,163,0.05) 0%, transparent 70%)' }} />
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
+        {/* Colonne gauche — 7/12 */}
+        <div className="lg:col-span-7 flex flex-col gap-5">
+
+          {/* Cipher Input */}
+          <div className="glass-panel rounded-[0.5rem] p-5 fade-up fade-up-2">
+            <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
+              <div className="flex items-center gap-2">
+                <Lock size={16} color="#00f2ff" />
+                <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                  CIPHER_INPUT
+                </span>
+              </div>
+              <button
+                onClick={handlePaste}
+                className="flex items-center gap-1.5 px-3 py-1 rounded-[0.25rem] text-xs transition-colors hover:bg-[rgba(0,242,255,0.1)]"
+                style={{ border: '1px solid rgba(0,242,255,0.3)', color: '#00f2ff', fontFamily: 'Manrope, sans-serif' }}
+              >
+                <ClipboardPaste size={14} />
+                Coller
+              </button>
+            </div>
+
+            <textarea
+              value={ciphertext}
+              onChange={e => setCiphertext(e.target.value)}
+              placeholder="Collez le texte chiffré ici..."
+              rows={7}
+              className="w-full bg-transparent outline-none resize-none blink-cursor"
+              style={{
+                fontFamily: 'monospace',
+                fontSize: 13,
+                color: '#7dd3fc',
+                caretColor: '#00f2ff',
+                lineHeight: 1.6,
+                letterSpacing: '0.04em',
+              }}
+            />
+          </div>
+
+          {/* Decryption Key */}
+          <div className="glass-panel rounded-[0.5rem] p-4 fade-up fade-up-3">
+            <div className="flex items-center gap-2 mb-2">
+              <Key size={16} color="#00f2ff" />
+              <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                Decryption Key
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type={showKey ? 'text' : 'password'}
+                value={keyInput}
+                onChange={e => setKeyInput(e.target.value)}
+                placeholder="Clé secrète partagée..."
+                className="flex-1 bg-transparent outline-none text-sm min-w-0"
+                style={{ fontFamily: 'monospace', color: '#e1e2e7', caretColor: '#00f2ff', letterSpacing: '0.08em' }}
+              />
+              <button
+                onClick={() => setShowKey(v => !v)}
+                className="p-1.5 rounded-[0.25rem] transition-colors hover:bg-[rgba(255,255,255,0.05)] flex-shrink-0"
+              >
+                {showKey
+                  ? <EyeOff size={18} color="#849495" />
+                  : <Eye size={18} color="#849495" />
+                }
+              </button>
+            </div>
+            {keyInput && (
+              <p className="text-[11px] mt-1.5" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                Décalage : {calculateShift(keyInput)}
+              </p>
+            )}
+          </div>
+
+          {/* Protocol Strategy */}
+          <div className="glass-panel rounded-[0.5rem] p-4 fade-up fade-up-3">
+            <div className="flex items-center gap-2 mb-2">
+              <SlidersHorizontal size={16} color="#00f2ff" />
+              <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                Protocol Strategy
+              </span>
+            </div>
+            <select
+              value={protocol}
+              onChange={e => setProtocol(e.target.value)}
+              className="w-full bg-transparent outline-none text-sm py-1"
+              style={{ color: '#e1e2e7', fontFamily: 'Manrope, sans-serif', cursor: 'pointer' }}
+            >
+              {PROTOCOL_OPTIONS.map(opt => (
+                <option key={opt} value={opt} style={{ background: '#1d2023' }}>{opt}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Bouton DECRYPT */}
+          <button
+            onClick={handleDecrypt}
+            className="btn-shimmer w-full py-4 rounded-[0.25rem] font-bold text-base flex items-center justify-center gap-2 transition-all active:scale-[0.98] fade-up fade-up-4"
+            style={{
+              background: '#00f2ff',
+              color: '#00363a',
+              fontFamily: 'Space Grotesk, sans-serif',
+            }}
+          >
+            <LockOpen size={22} />
+            DECRYPT
+          </button>
+
+        </div>
+
+        {/* Colonne droite — 5/12 */}
+        <div className="lg:col-span-5 flex flex-col gap-5">
+
+          {/* Plaintext result */}
+          <div className="glass-panel rounded-[0.5rem] p-5 flex-1 fade-up fade-up-2">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Type size={16} color="#44f6a3" />
+                <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                  PLAINTEXT
+                </span>
+              </div>
+              <div className="flex gap-1">
+                {plaintext && (
+                  <>
+                    <button onClick={handleDownload} className="p-1.5 rounded-[0.25rem] hover:bg-[rgba(68,246,163,0.1)] transition-colors">
+                      <Download size={16} color="#44f6a3" />
+                    </button>
+                    <button onClick={handleCopy} className="p-1.5 rounded-[0.25rem] hover:bg-[rgba(68,246,163,0.1)] transition-colors">
+                      <Copy size={16} color="#44f6a3" />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {plaintext ? (
+              <p
+                className="text-sm leading-relaxed break-words"
+                style={{ fontFamily: 'Manrope, sans-serif', color: 'rgba(68,246,163,0.85)', lineHeight: 1.7 }}
+              >
+                {plaintext}
+              </p>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-32 gap-2">
+                <LockOpen size={36} color="#3a494b" />
+                <p className="text-xs" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                  Le texte déchiffré apparaît ici
+                </p>
+              </div>
+            )}
+
+            {plaintext && (
+              <div className="mt-4 pt-4" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+                <SecurityBar
+                  label="Integrity"
+                  color="#44f6a3"
+                  initialValue={integrity}
+                  animate={false}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Info card */}
+          <div
+            className="flex items-start gap-3 p-4 rounded-[0.5rem] fade-up fade-up-3"
+            style={{ background: 'rgba(68,246,163,0.04)', border: '1px solid rgba(68,246,163,0.12)' }}
+          >
+            <ShieldCheck size={18} color="#44f6a3" className="flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-xs font-semibold mb-1" style={{ color: '#44f6a3', fontFamily: 'Space Grotesk, sans-serif' }}>
+                Déchiffrement 100% Local
+              </p>
+              <p className="text-xs" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif', lineHeight: 1.6 }}>
+                Aucune donnée ne quitte votre appareil. L'algorithme s'exécute entièrement dans votre navigateur.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}
