@@ -7,10 +7,14 @@ import VaultCard from '@/components/VaultCard';
 import SecurityBar from '@/components/SecurityBar';
 import { useToast } from '@/components/Toast';
 import { VaultIcon, VAULT_ICON_OPTIONS } from '@/lib/vaultIcons';
-import { VaultItem, deleteVault, getVaults, saveVault, setActiveLetter, setActiveKey, getActiveVaultId, setActiveVaultId, clearActiveVaultId } from '@/lib/storage';
+import { VaultItem, setActiveLetter, setActiveKey, getActiveVaultId, setActiveVaultId, clearActiveVaultId } from '@/lib/storage';
+import { loadVaults, putVault, removeVault } from '@/lib/vaultStore';
 
 function generateId(): string {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
 export default function VaultPage() {
@@ -21,18 +25,22 @@ export default function VaultPage() {
   const [form, setForm] = useState({ name: '', key: '', offsetLetter: 'A', icon: 'folder_special' });
   const { showToast } = useToast();
 
+  // Chargement post-hydratation depuis IndexedDB (async → pas de setState synchrone)
   useEffect(() => {
-    const all = getVaults();
-    setVaults(all);
-    const savedId = getActiveVaultId();
-    setActiveVaultIdState(savedId);
-    if (savedId) {
-      const active = all.find(v => v.id === savedId) ?? null;
-      setSelectedVault(active);
-    }
+    let cancelled = false;
+    loadVaults()
+      .then(all => {
+        if (cancelled) return;
+        setVaults(all);
+        const savedId = getActiveVaultId();
+        setActiveVaultIdState(savedId);
+        setSelectedVault(savedId ? all.find(v => v.id === savedId) ?? null : null);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
   }, []);
 
-  function handleSaveVault() {
+  async function handleSaveVault() {
     if (!form.name || !form.key) { showToast('Nom et clé requis', 'error'); return; }
     const vault: VaultItem = {
       id: generateId(),
@@ -42,18 +50,20 @@ export default function VaultPage() {
       icon: form.icon,
       createdAt: Date.now(),
     };
-    saveVault(vault);
-    setVaults(getVaults());
+    const ok = await putVault(vault);
+    if (!ok) { showToast('Sauvegarde impossible (stockage bloqué ?)', 'error'); return; }
+    setVaults(await loadVaults());
     setShowModal(false);
     setForm({ name: '', key: '', offsetLetter: 'A', icon: 'folder_special' });
     showToast('Vault sauvegardé !', 'success');
   }
 
-  function handleDelete(id: string) {
-    deleteVault(id);
-    setVaults(getVaults());
-    if (selectedVault?.id === id) {
-      setSelectedVault(null);
+  async function handleDelete(id: string) {
+    const ok = await removeVault(id);
+    if (!ok) { showToast('Suppression impossible (stockage bloqué ?)', 'error'); return; }
+    setVaults(await loadVaults());
+    if (selectedVault?.id === id || activeVaultId === id) {
+      if (selectedVault?.id === id) setSelectedVault(null);
       clearActiveVaultId();
       setActiveVaultIdState(null);
     }
@@ -217,7 +227,7 @@ export default function VaultPage() {
               >
                 Nouveau Vault
               </h2>
-              <button onClick={() => setShowModal(false)} className="p-1 rounded hover:bg-[rgba(255,255,255,0.05)]">
+              <button onClick={() => setShowModal(false)} aria-label="Fermer la fenêtre" className="p-1 rounded hover:bg-[rgba(255,255,255,0.05)]">
                 <X size={20} color="#849495" />
               </button>
             </div>
@@ -280,6 +290,7 @@ export default function VaultPage() {
                     <button
                       key={icon}
                       onClick={() => setForm(f => ({ ...f, icon }))}
+                      aria-label={`Icône ${icon}`}
                       className="w-9 h-9 rounded-[0.25rem] flex items-center justify-center transition-all"
                       style={{
                         background: form.icon === icon ? 'rgba(0,242,255,0.15)' : 'rgba(255,255,255,0.04)',

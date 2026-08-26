@@ -7,60 +7,57 @@ export interface VaultItem {
   createdAt: number;
 }
 
-const VAULTS_KEY = 'cryptosync_vaults';
+// L'état "actif" (petites valeurs lues de façon synchrone à l'hydratation) reste en localStorage.
+// La liste des vaults est stockée dans IndexedDB — voir lib/vaultStore.ts.
 const ACTIVE_KEY = 'cryptosync_active_key';
 const ACTIVE_LETTER = 'cryptosync_active_letter';
 const ACTIVE_VAULT_ID = 'cryptosync_active_vault_id';
 
-export function getVaults(): VaultItem[] {
-  if (typeof window === 'undefined') return [];
+function safeGetItem(storageKey: string): string | null {
+  if (typeof window === 'undefined') return null;
   try {
-    return JSON.parse(localStorage.getItem(VAULTS_KEY) || '[]');
+    return localStorage.getItem(storageKey);
   } catch {
-    return [];
+    return null;
   }
 }
 
-export function saveVault(vault: VaultItem): void {
-  const vaults = getVaults();
-  const idx = vaults.findIndex(v => v.id === vault.id);
-  if (idx >= 0) vaults[idx] = vault;
-  else vaults.push(vault);
-  localStorage.setItem(VAULTS_KEY, JSON.stringify(vaults));
-}
-
-export function deleteVault(id: string): void {
-  const vaults = getVaults().filter(v => v.id !== id);
-  localStorage.setItem(VAULTS_KEY, JSON.stringify(vaults));
+function safeSetItem(storageKey: string, value: string): void {
+  try {
+    localStorage.setItem(storageKey, value);
+  } catch {
+    // quota dépassé ou stockage bloqué (navigation privée) — ignoré silencieusement
+  }
 }
 
 export function getActiveKey(): string | null {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem(ACTIVE_KEY);
+  return safeGetItem(ACTIVE_KEY);
 }
 
 export function setActiveKey(key: string): void {
-  localStorage.setItem(ACTIVE_KEY, key);
+  safeSetItem(ACTIVE_KEY, key);
 }
 
 export function getActiveLetter(): string {
-  if (typeof window === 'undefined') return 'A';
-  return localStorage.getItem(ACTIVE_LETTER) || 'A';
+  return safeGetItem(ACTIVE_LETTER) || 'A';
 }
 
 export function setActiveLetter(letter: string): void {
-  localStorage.setItem(ACTIVE_LETTER, letter);
+  safeSetItem(ACTIVE_LETTER, letter);
 }
 
 export function getActiveVaultId(): string | null {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem(ACTIVE_VAULT_ID);
+  return safeGetItem(ACTIVE_VAULT_ID);
 }
 
 export function setActiveVaultId(id: string): void {
-  localStorage.setItem(ACTIVE_VAULT_ID, id);
+  safeSetItem(ACTIVE_VAULT_ID, id);
 }
 
 export function clearActiveVaultId(): void {
-  localStorage.removeItem(ACTIVE_VAULT_ID);
+  try {
+    localStorage.removeItem(ACTIVE_VAULT_ID);
+  } catch {
+    // ignoré
+  }
 }

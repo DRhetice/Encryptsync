@@ -12,10 +12,12 @@ const PRECACHE_URLS = [
   '/apple-touch-icon.png',
 ];
 
-// Installation — précache
+// Installation — précache (résilient : une ressource en échec ne bloque pas l'installation)
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE_URLS))
+    caches.open(CACHE_NAME).then(cache =>
+      Promise.allSettled(PRECACHE_URLS.map(url => cache.add(url)))
+    )
   );
   self.skipWaiting();
 });

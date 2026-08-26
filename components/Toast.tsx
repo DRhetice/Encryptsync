@@ -21,10 +21,15 @@ export function useToast() {
 
 let idCounter = 0;
 
+const TOAST_ICONS = {
+  success: { Icon: CheckCircle2, label: 'Succès' },
+  error: { Icon: AlertCircle, label: 'Erreur' },
+  info: { Icon: Info, label: 'Information' },
+} as const;
+
 const ToastIcon = ({ type }: { type: ToastItem['type'] }) => {
-  if (type === 'success') return <CheckCircle2 size={16} />;
-  if (type === 'error') return <AlertCircle size={16} />;
-  return <Info size={16} />;
+  const { Icon, label } = TOAST_ICONS[type];
+  return <Icon size={16} role="img" aria-label={label} />;
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {

@@ -81,6 +81,7 @@ export default function VaultCard({ vault, onAccess, onDelete, isActive = false 
         </button>
         <button
           onClick={() => onDelete(vault.id)}
+          aria-label={`Supprimer ${vault.name}`}
           className="px-3 py-1.5 rounded-[0.25rem] text-xs font-medium transition-all duration-200 hover:bg-[rgba(255,180,171,0.1)] flex items-center justify-center"
           style={{
             border: '1px solid rgba(255,180,171,0.2)',

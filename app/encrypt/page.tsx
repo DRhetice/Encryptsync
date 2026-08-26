@@ -5,16 +5,20 @@ import { KeyRound, PenLine, Lock, ArrowRightFromLine, Copy, Info, SlidersHorizon
 import SecurityBar from '@/components/SecurityBar';
 import { useToast } from '@/components/Toast';
 import { calculateShift, encrypt, encryptStandard, encryptHybrid } from '@/lib/cipherEngine';
+import { encryptAes } from '@/lib/aesEngine';
 import { copyToClipboard } from '@/lib/exportKey';
-import { getActiveKey, getActiveLetter, getActiveVaultId, getVaults } from '@/lib/storage';
+import { getActiveKey, getActiveLetter, getActiveVaultId } from '@/lib/storage';
+import { loadVaults } from '@/lib/vaultStore';
 
 const PROTOCOL_OPTIONS = [
   'César Dynamique (Ponctuation)',
   'César Standard',
   'Mode Hybride',
+  'AES-256-GCM',
 ];
 
-function applyEncrypt(plaintext: string, shift: number, protocol: string): string {
+async function applyEncrypt(plaintext: string, shift: number, protocol: string, key: string): Promise<string> {
+  if (protocol === 'AES-256-GCM') return encryptAes(plaintext, key);
   if (protocol === 'César Standard') return encryptStandard(plaintext, shift);
   if (protocol === 'Mode Hybride') return encryptHybrid(plaintext, shift);
   return encrypt(plaintext, shift);
@@ -29,31 +33,49 @@ export default function EncryptPage() {
   const { showToast } = useToast();
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Lecture post-hydratation volontaire : évite un mismatch SSR/localStorage
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     const key = getActiveKey() || getActiveLetter();
     setKeyInput(key);
+    /* eslint-enable react-hooks/set-state-in-effect */
     const vid = getActiveVaultId();
     if (vid) {
-      const vault = getVaults().find(v => v.id === vid);
-      if (vault) setActiveVaultName(vault.name);
+      loadVaults()
+        .then(all => {
+          const vault = all.find(v => v.id === vid);
+          if (vault) setActiveVaultName(vault.name);
+        })
+        .catch(() => {});
     }
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      if (!plaintext) { setCiphertext(''); return; }
-      const shift = calculateShift(keyInput);
-      setCiphertext(applyEncrypt(plaintext, shift, protocol));
+    debounceRef.current = setTimeout(async () => {
+      if (!plaintext) { if (!cancelled) setCiphertext(''); return; }
+      try {
+        const shift = calculateShift(keyInput);
+        const output = await applyEncrypt(plaintext, shift, protocol, keyInput);
+        if (!cancelled) setCiphertext(output);
+      } catch {
+        if (!cancelled) setCiphertext('');
+      }
     }, 300);
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
+    return () => { cancelled = true; if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [plaintext, keyInput, protocol]);
 
-  function handleEncryptNow() {
+  async function handleEncryptNow() {
     if (!plaintext) { showToast('Aucun texte à chiffrer', 'error'); return; }
-    const shift = calculateShift(keyInput);
-    setCiphertext(applyEncrypt(plaintext, shift, protocol));
-    showToast('Chiffrement appliqué !', 'success');
+    if (!keyInput.trim()) { showToast('Clé manquante — saisissez votre clé', 'error'); return; }
+    try {
+      const shift = calculateShift(keyInput);
+      setCiphertext(await applyEncrypt(plaintext, shift, protocol, keyInput));
+      showToast(protocol === 'AES-256-GCM' ? 'Chiffrement AES appliqué !' : 'Chiffrement appliqué !', 'success');
+    } catch {
+      showToast('Échec du chiffrement', 'error');
+    }
   }
 
   async function handleCopy() {
@@ -217,10 +239,14 @@ export default function EncryptPage() {
                   ? 'Mode actif : Pivot sur "." uniquement'
                   : protocol === 'Mode Hybride'
                   ? 'Mode actif : Pivot sur toute ponctuation (. , ! ? ; : - /)'
+                  : protocol === 'AES-256-GCM'
+                  ? 'Mode actif : AES-256-GCM (PBKDF2 210 000 itérations) — recommandé'
                   : 'Mode actif : Décalage fixe — aucun pivot'}
               </p>
               <p className="text-xs" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
-                Votre correspondant doit utiliser le même protocole pour déchiffrer.
+                {protocol === 'AES-256-GCM'
+                  ? 'La clé peut être une phrase secrète de longueur libre. Casse, chiffres et accents sont chiffrés.'
+                  : 'Lettres et chiffres sont chiffrés ; les accents sont translittérés (é → e). Votre correspondant doit utiliser le même protocole.'}
               </p>
             </div>
           </div>
@@ -257,6 +283,7 @@ export default function EncryptPage() {
               {ciphertext && (
                 <button
                   onClick={handleCopy}
+                  aria-label="Copier le message chiffré"
                   className="p-1.5 rounded-[0.25rem] transition-colors hover:bg-[rgba(68,246,163,0.1)]"
                 >
                   <Copy size={16} color="#44f6a3" />

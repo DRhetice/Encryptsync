@@ -1,6 +1,6 @@
 # CRYPTOSYNC — Fonctionnalités disponibles
 
-> Version actuelle : `0.1.0`  
+> Version actuelle : `0.2.0`  
 > Traitement 100% local — aucune donnée ne quitte l'appareil.
 
 ---
@@ -32,9 +32,21 @@ Génère une clé de chiffrement à partir d'une lettre (A–Z). Chaque lettre p
 Chiffre du texte brut avec un **César Dynamique** : le décalage pivote à chaque point (`.`) dans le message.
 
 ### Détail de l'algorithme
-- Caractères alphabétiques : décalés de `shift % 26`
-- Point (`.`) : déclenche un pivot → nouveau décalage = `(dernierIndex + 1) % 26`
-- Caractères non-alphabétiques (espaces, chiffres, ponctuation sauf `.`) : **conservés tels quels**
+Quatre protocoles disponibles dans le sélecteur :
+
+| Protocole | Comportement |
+|-----------|--------------|
+| **César Dynamique** (défaut historique) | Le décalage pivote à chaque point (`.`) du message |
+| **César Standard** | Décalage fixe sur tout le message |
+| **Mode Hybride** | Pivot sur toute ponctuation `. , ! ? ; : - /` (expérimental) |
+| **AES-256-GCM** ✨ v0.2.0 | Chiffrement fort réel via WebCrypto : PBKDF2-SHA256 (210 000 itérations) + AES-GCM 256 bits, IV aléatoire par message. Sortie au format `CS1:<salt>:<iv>:<ciphertext>` en base64 |
+
+### Couverture des caractères (v0.2.0)
+- Lettres : décalées avec **préservation de la casse** (`Ab` → `Bc`)
+- **Chiffres 0–9 : chiffrés** (rotation mod 10) — auparavant laissés en clair
+- **Accents translittérés** (`é` → `e`, `È` → `E`) puis chiffrés — auparavant laissés en clair
+- Autres caractères (espaces, ponctuation non pivot) : conservés tels quels
+
 - Chiffrement calculé en temps réel avec debounce 300 ms
 
 ### Interface
@@ -64,6 +76,7 @@ Inverse l'opération de chiffrement. Restitue le texte brut original à partir d
 | **César Dynamique (Ponctuation)** | Pivot sur `.` — à utiliser si le texte a été chiffré avec le mode par défaut |
 | **César Standard** | Décalage fixe sur tout le message |
 | **Mode Hybride** | Combinaison des deux (expérimental) |
+| **AES-256-GCM** ✨ v0.2.0 | Coller le message `CS1:...` + saisir la phrase secrète exacte. Clé fausse ou message corrompu → message d'erreur explicite (authentification GCM) |
 
 ### Interface
 - Zone texte chiffré + bouton coller depuis presse-papier
@@ -102,7 +115,7 @@ createdAt   : timestamp de création
 - **QR Code de synchronisation** : format `CRYPTOSYNC|KEY:[clé]|OFFSET:[lettre]` — scanner = importer le vault sur un autre appareil
 - **Supprimer un vault** : avec toast de confirmation
 - Métriques globales : Encryption Throughput (92%), Hack Attempt Blockrate (99%)
-- Stockage : `localStorage['cryptosync_vaults']` (persistant entre sessions)
+- Stockage : **IndexedDB** (`cryptosync/vaults`) ✨ v0.2.0 — plus robuste et plus volumineux que localStorage. Migration automatique depuis l'ancien `localStorage['cryptosync_vaults']` au premier lancement. L'état "vault actif" reste en localStorage (lecture synchrone à l'hydratation).
 
 ### Cas d'utilisation
 | Situation | Action |
@@ -147,9 +160,9 @@ L'application fonctionne **sans connexion internet** après la première visite.
 
 | Limitation | Détail |
 |------------|--------|
-| Algorithme | César Dynamique — pas AES-256 malgré le label UI |
-| Clés | Basées sur des lettres (26 positions max) = espace de clés limité |
-| Stockage | `localStorage` uniquement — vaults perdus si navigateur effacé |
+| César | Espace de clés limité (26 décalages) — utiliser le protocole **AES-256-GCM** pour un usage sensible |
+| Accents | Translittérés avant chiffrement César (`é` → `e`, non restaurés au déchiffrement) — AES-256 préserve tout |
+| Stockage clés | IndexedDB + localStorage — perdus si les données du navigateur sont effacées (penser export/backup) |
 | Pas de compte utilisateur | Aucune synchronisation cloud |
 | Pas de chiffrement de fichiers | Texte uniquement |
 | Pas d'historique | Aucun log des messages chiffrés/déchiffrés |

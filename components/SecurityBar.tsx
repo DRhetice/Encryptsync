@@ -9,26 +9,30 @@ interface SecurityBarProps {
   animate?: boolean;
 }
 
+const SEGMENTS = 20;
+
 export default function SecurityBar({
   label = 'Security Level',
   color = '#00f2ff',
   initialValue = 87,
   animate = true,
 }: SecurityBarProps) {
-  const [value, setValue] = useState(initialValue);
-  const segments = 20;
-  const filled = Math.round((value / 100) * segments);
+  const base = Math.max(0, Math.min(100, Math.round(initialValue)));
+  const [jitter, setJitter] = useState(0);
 
   useEffect(() => {
     if (!animate) return;
     const interval = setInterval(() => {
-      setValue(v => {
-        const delta = (Math.random() - 0.5) * 4;
-        return Math.max(70, Math.min(100, v + delta));
-      });
+      setJitter(j => j + (Math.random() - 0.5) * 4);
     }, 2000);
     return () => clearInterval(interval);
   }, [animate]);
+
+  const minBound = Math.min(70, base);
+  const value = animate
+    ? Math.max(minBound, Math.min(100, base + jitter))
+    : base;
+  const filled = Math.round((value / 100) * SEGMENTS);
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -47,7 +51,7 @@ export default function SecurityBar({
         </span>
       </div>
       <div className="flex gap-[3px]">
-        {Array.from({ length: segments }).map((_, i) => (
+        {Array.from({ length: SEGMENTS }).map((_, i) => (
           <div
             key={i}
             data-filled={i < filled ? 'true' : 'false'}

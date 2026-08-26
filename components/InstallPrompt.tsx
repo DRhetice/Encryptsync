@@ -11,22 +11,26 @@ interface BeforeInstallPromptEvent extends Event {
 export default function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [show, setShow] = useState(false);
-  const [isIOS, setIsIOS] = useState(false);
+  const [isIOS] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const ua = navigator.userAgent;
+    return /iphone|ipad|ipod/i.test(ua) && !('MSStream' in window);
+  });
   const [isDismissed, setIsDismissed] = useState(false);
 
   useEffect(() => {
-    const dismissed = sessionStorage.getItem('pwa-dismissed');
+    let dismissed = false;
+    try {
+      dismissed = sessionStorage.getItem('pwa-dismissed') === '1';
+    } catch { /* stockage bloqué */ }
     if (dismissed) return;
 
     if (window.matchMedia('(display-mode: standalone)').matches) return;
 
-    const ua = navigator.userAgent;
-    const ios = /iphone|ipad|ipod/i.test(ua) && !('MSStream' in window);
     const standalone = ('standalone' in navigator) && (navigator as unknown as { standalone: boolean }).standalone;
-    if (ios && !standalone) {
-      setIsIOS(true);
-      setTimeout(() => setShow(true), 3000);
-      return;
+    if (isIOS && !standalone) {
+      const timer = setTimeout(() => setShow(true), 3000);
+      return () => clearTimeout(timer);
     }
 
     const handler = (e: Event) => {
@@ -36,10 +40,12 @@ export default function InstallPrompt() {
     };
     window.addEventListener('beforeinstallprompt', handler);
     return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, []);
+  }, [isIOS]);
 
   function handleDismiss() {
-    sessionStorage.setItem('pwa-dismissed', '1');
+    try {
+      sessionStorage.setItem('pwa-dismissed', '1');
+    } catch { /* stockage bloqué */ }
     setShow(false);
     setIsDismissed(true);
   }
@@ -94,7 +100,7 @@ export default function InstallPrompt() {
                 Installer CRYPTOSYNC
               </p>
               <p className="text-[11px]" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
-                Accès rapide depuis l'écran d'accueil
+                Accès rapide depuis l&apos;écran d&apos;accueil
               </p>
             </div>
           </div>

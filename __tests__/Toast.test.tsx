@@ -44,19 +44,19 @@ describe('Toast', () => {
   it('icône correcte pour type success', () => {
     setup('OK', 'success');
     act(() => { screen.getByText('show').click(); });
-    expect(screen.getByText('check_circle')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Succès' })).toBeInTheDocument();
   });
 
   it('icône correcte pour type error', () => {
     setup('Erreur', 'error');
     act(() => { screen.getByText('show').click(); });
-    expect(screen.getByText('error')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Erreur' })).toBeInTheDocument();
   });
 
   it('type info par défaut', () => {
     setup('Info msg');
     act(() => { screen.getByText('show').click(); });
     expect(screen.getByText('Info msg')).toBeInTheDocument();
-    expect(screen.getByText('info')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Information' })).toBeInTheDocument();
   });
 });

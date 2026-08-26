@@ -13,7 +13,9 @@ export default function GeneratorPage() {
   const [letter, setLetter] = useState('A');
   const { showToast } = useToast();
 
+  // Lecture post-hydratation volontaire : évite un mismatch SSR/localStorage
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLetter(getActiveLetter());
   }, []);
 
@@ -36,7 +38,8 @@ export default function GeneratorPage() {
     try {
       await shareKey(letter, styleCode);
       showToast('Clé partagée !', 'success');
-    } catch {
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
       await copyToClipboard(`CRYPTOSYNC Key: ${letter} | Style: ${styleCode}`);
       showToast('Copié dans le presse-papier', 'info');
     }
@@ -176,6 +179,7 @@ export default function GeneratorPage() {
               </p>
               <button
                 onClick={handleCopy}
+                aria-label="Copier le code de style"
                 className="p-2 rounded-[0.25rem] transition-colors hover:bg-[rgba(0,242,255,0.1)] flex-shrink-0"
                 title="Copier"
               >
@@ -209,7 +213,7 @@ export default function GeneratorPage() {
               </span>
             </div>
 
-            <SecurityBar label="Key Entropy" color="#00f2ff" initialValue={shift === 0 ? 72 : 78 + shift} />
+            <SecurityBar label="Key Entropy" color="#00f2ff" initialValue={shift === 0 ? 72 : Math.min(100, 78 + shift)} />
             <SecurityBar label="Hack Blockrate" color="#44f6a3" initialValue={94} />
 
             <div className="flex items-center gap-2 mt-1 p-3 rounded-[0.25rem]" style={{ background: 'rgba(68,246,163,0.05)', border: '1px solid rgba(68,246,163,0.15)' }}>

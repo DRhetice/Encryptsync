@@ -5,16 +5,20 @@ import { Lock, ClipboardPaste, Key, Eye, EyeOff, SlidersHorizontal, LockOpen, Ty
 import SecurityBar from '@/components/SecurityBar';
 import { useToast } from '@/components/Toast';
 import { calculateShift, decrypt, decryptStandard, decryptHybrid } from '@/lib/cipherEngine';
+import { decryptAes } from '@/lib/aesEngine';
 import { copyToClipboard } from '@/lib/exportKey';
-import { getActiveKey, getActiveLetter, getActiveVaultId, getVaults, setActiveKey, setActiveLetter, setActiveVaultId, VaultItem } from '@/lib/storage';
+import { getActiveKey, getActiveLetter, getActiveVaultId, setActiveKey, setActiveLetter, setActiveVaultId, VaultItem } from '@/lib/storage';
+import { loadVaults } from '@/lib/vaultStore';
 
 const PROTOCOL_OPTIONS = [
   'César Dynamique (Ponctuation)',
   'César Standard',
   'Mode Hybride',
+  'AES-256-GCM',
 ];
 
-function applyDecrypt(ciphertext: string, shift: number, protocol: string): string {
+async function applyDecrypt(ciphertext: string, shift: number, protocol: string, key: string): Promise<string> {
+  if (protocol === 'AES-256-GCM') return decryptAes(ciphertext, key);
   if (protocol === 'César Standard') return decryptStandard(ciphertext, shift);
   if (protocol === 'Mode Hybride') return decryptHybrid(ciphertext, shift);
   return decrypt(ciphertext, shift);
@@ -32,13 +36,14 @@ export default function DecryptPage() {
   const [showVaults, setShowVaults] = useState(false);
   const { showToast } = useToast();
 
+  // Lecture post-hydratation volontaire : évite un mismatch SSR/localStorage
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     const key = getActiveKey() || getActiveLetter();
     if (key) setKeyInput(key);
-    const all = getVaults();
-    setVaults(all);
-    const vid = getActiveVaultId();
-    setActiveVaultIdState(vid);
+    setActiveVaultIdState(getActiveVaultId());
+    /* eslint-enable react-hooks/set-state-in-effect */
+    loadVaults().then(all => setVaults(all)).catch(() => {});
   }, []);
 
   function handleLoadVault(vault: VaultItem) {
@@ -51,20 +56,30 @@ export default function DecryptPage() {
     showToast(`Vault "${vault.name}" chargé`, 'success');
   }
 
-  function handleDecrypt() {
+  async function handleDecrypt() {
     if (!ciphertext) { showToast('Aucun texte à déchiffrer', 'error'); return; }
     if (!keyInput) { showToast('Clé manquante — saisissez votre clé', 'error'); return; }
-    const shift = calculateShift(keyInput);
-    const result = applyDecrypt(ciphertext, shift, protocol);
-    setPlaintext(result);
-    setIntegrity(result.length > 0 ? 100 : 0);
-    showToast('Déchiffrement réussi !', 'success');
+    try {
+      const shift = calculateShift(keyInput);
+      const result = await applyDecrypt(ciphertext, shift, protocol, keyInput);
+      setPlaintext(result);
+      setIntegrity(result.length > 0 ? 100 : 0);
+      showToast(protocol === 'AES-256-GCM' ? 'Déchiffrement AES réussi !' : 'Déchiffrement réussi !', 'success');
+    } catch (err) {
+      setPlaintext('');
+      setIntegrity(0);
+      showToast(err instanceof Error ? err.message : 'Échec du déchiffrement', 'error');
+    }
   }
 
   async function handlePaste() {
-    const text = await navigator.clipboard.readText();
-    setCiphertext(text);
-    showToast('Collé depuis le presse-papier', 'info');
+    try {
+      const text = await navigator.clipboard.readText();
+      setCiphertext(text);
+      showToast('Collé depuis le presse-papier', 'info');
+    } catch {
+      showToast('Impossible de lire le presse-papier', 'error');
+    }
   }
 
   async function handleCopy() {
@@ -206,6 +221,7 @@ export default function DecryptPage() {
               />
               <button
                 onClick={() => setShowKey(v => !v)}
+                aria-label={showKey ? 'Masquer la clé' : 'Afficher la clé'}
                 className="p-1.5 rounded-[0.24rem] transition-colors hover:bg-[rgba(255,255,255,0.05)] flex-shrink-0"
               >
                 {showKey
@@ -247,6 +263,8 @@ export default function DecryptPage() {
                 ? 'Pivot sur "." — utiliser si le message a été chiffré avec ce mode.'
                 : protocol === 'Mode Hybride'
                 ? 'Pivot sur toute ponctuation (. , ! ? ; : - /) — doit correspondre au chiffrement.'
+                : protocol === 'AES-256-GCM'
+                ? 'AES-256-GCM : collez le message "CS1:..." et saisissez la phrase secrète complète.'
                 : 'Décalage fixe, aucun pivot — utiliser si chiffré en mode Standard.'}
             </p>
           </div>
@@ -282,10 +300,10 @@ export default function DecryptPage() {
               <div className="flex gap-1">
                 {plaintext && (
                   <>
-                    <button onClick={handleDownload} className="p-1.5 rounded-[0.24rem] hover:bg-[rgba(68,246,163,0.1)] transition-colors">
+                    <button onClick={handleDownload} aria-label="Télécharger le texte déchiffré" className="p-1.5 rounded-[0.24rem] hover:bg-[rgba(68,246,163,0.1)] transition-colors">
                       <Download size={16} color="#44f6a3" />
                     </button>
-                    <button onClick={handleCopy} className="p-1.5 rounded-[0.24rem] hover:bg-[rgba(68,246,163,0.1)] transition-colors">
+                    <button onClick={handleCopy} aria-label="Copier le texte déchiffré" className="p-1.5 rounded-[0.24rem] hover:bg-[rgba(68,246,163,0.1)] transition-colors">
                       <Copy size={16} color="#44f6a3" />
                     </button>
                   </>
@@ -332,7 +350,7 @@ export default function DecryptPage() {
                 Déchiffrement 100% Local
               </p>
               <p className="text-xs" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif', lineHeight: 1.6 }}>
-                Aucune donnée ne quitte votre appareil. L'algorithme s'exécute entièrement dans votre navigateur.
+                Aucune donnée ne quitte votre appareil. L&apos;algorithme s&apos;exécute entièrement dans votre navigateur.
               </p>
             </div>
           </div>

@@ -6,7 +6,7 @@
 
 | Idée | Valeur business | Difficulté |
 |------|----------------|------------|
-| **Algorithme AES-256 réel** (WebCrypto API) | Crédibilité technique, rend le chiffrement vraiment sécurisé | ★★☆ |
+| ~~**Algorithme AES-256 réel** (WebCrypto API)~~ ✅ **Livré v0.2.0** — AES-256-GCM + PBKDF2 (`lib/aesEngine.ts`) | Crédibilité technique, rend le chiffrement vraiment sécurisé | ★★☆ |
 | **Import/Export de vault (JSON chiffré)** | Sauvegarde & portabilité des clés entre appareils | ★☆☆ |
 | **Thème clair** | Accessibilité, audience plus large | ★☆☆ |
 | **Historique des messages** (sessionStorage) | UX, productivité | ★★☆ |

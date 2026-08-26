@@ -1,4 +1,4 @@
-import { calculateShift, encrypt, decrypt, generateStyleCode, generateStreamKey } from '@/lib/cipherEngine';
+import { calculateShift, encrypt, decrypt, encryptStandard, decryptStandard, generateStyleCode, generateStreamKey, stripAccents } from '@/lib/cipherEngine';
 
 describe('calculateShift', () => {
   it('A → shift 1 (1-indexed)', () => {
@@ -56,9 +56,9 @@ describe('encrypt', () => {
     expect(encrypt('hello', 0)).toBe('hello');
   });
 
-  it('output toujours en minuscules', () => {
-    const result = encrypt('ABC', 1);
-    expect(result).toBe(result.toLowerCase());
+  it('préserve la casse', () => {
+    expect(encrypt('ABC', 1)).toBe('BCD');
+    expect(encrypt('aBc', 1)).toBe('bCd');
   });
 
   it('wrap autour de z → a', () => {
@@ -125,6 +125,37 @@ describe('round-trip exhaustif', () => {
       });
     }
   }
+});
+
+describe('caractères étendus', () => {
+  it('stripAccents translittère les accents', () => {
+    expect(stripAccents('héllô wörld')).toBe('hello world');
+    expect(stripAccents('ÉLÈVE À LA PISCINE')).toBe('ELEVE A LA PISCINE');
+  });
+
+  it('chiffre les chiffres (mod 10)', () => {
+    expect(encrypt('abc123', 1)).toBe('bcd234');
+  });
+
+  it('wrap des chiffres 9 → 0', () => {
+    const shift = calculateShift('A');
+    expect(decrypt(encrypt('9', shift), shift)).toBe('9');
+    expect(encrypt('9', 1)).toBe('0');
+  });
+
+  it('les accents sont chiffrés au lieu de fuir en clair', () => {
+    expect(encrypt('hé', 1)).toBe('if');
+  });
+
+  it('round-trip avec majuscules, chiffres et accents (translittérés)', () => {
+    const shift = calculateShift('SECRET');
+    expect(decrypt(encrypt("ÉLÈVE n°2 à l'école.", shift), shift)).toBe("ELEVE n°2 a l'ecole.");
+  });
+
+  it('round-trip standard casse + chiffres', () => {
+    const out = decryptStandard(encryptStandard('Ab3 Zz9', 7), 7);
+    expect(out).toBe('Ab3 Zz9');
+  });
 });
 
 describe('generateStyleCode', () => {
