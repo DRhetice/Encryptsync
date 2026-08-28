@@ -22,6 +22,13 @@ self.addEventListener('install', event => {
   self.skipWaiting();
 });
 
+// Écouter le skip Waiting depuis le client
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 // Activation — supprime les anciens caches
 self.addEventListener('activate', event => {
   event.waitUntil(
