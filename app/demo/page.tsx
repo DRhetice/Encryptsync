@@ -4,13 +4,16 @@ import { useState, useMemo, useCallback } from 'react';
 import {
   Zap, Lock, Eye, EyeOff, ArrowRight, Code2, BookOpen,
   Copy, RotateCcw, Braces, KeyRound, Layers,
+  Sun, Moon, History, Radio, Users, Globe,
 } from 'lucide-react';
 import {
   encrypt, decrypt, encryptStandard,
   encryptHybrid, stripAccents,
+  vigenereEncrypt, xorEncrypt,
 } from '@/lib/cipherEngine';
 import { copyToClipboard } from '@/lib/exportKey';
 import { useToast } from '@/components/Toast';
+import { useTheme } from '@/components/ThemeContext';
 import InstallButton from '@/components/InstallButton';
 
 // ─── Outils ────────────────────────────────────────────────────────
@@ -760,6 +763,160 @@ function AudienceSwitch({ value, onChange }: { value: Audience; onChange: (a: Au
   );
 }
 
+// ─── Thème clair/sombre ────────────────────────────────────────────
+
+function ThemeDemo() {
+  const { theme, toggleTheme } = useTheme();
+  return (
+    <SectionCard>
+      <SectionTitle icon={<Sun size={18} />} color="var(--cyan)" label="Thème clair / sombre" />
+      <p className="text-xs mb-4" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif', lineHeight: 1.6 }}>
+        L&apos;application s&apos;adapte à votre préférence. Le thème est sauvegardé dans localStorage et restauré à chaque visite.
+      </p>
+      <button
+        onClick={toggleTheme}
+        className="flex items-center gap-2 px-4 py-2.5 rounded-[0.375rem] text-xs font-semibold transition-all hover:opacity-80"
+        style={{ background: 'var(--cyan-bg)', border: '1px solid var(--cyan-border)', color: 'var(--cyan)' }}
+      >
+        {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+        Passer en thème {theme === 'dark' ? 'clair' : 'sombre'}
+      </button>
+      <div className="mt-3 grid grid-cols-4 gap-2 text-center">
+        {(['--bg', '--bg-panel-solid', '--text', '--cyan'] as const).map(v => (
+          <div key={v} className="p-2 rounded-[0.25rem]" style={{ background: `var(${v})`, border: '1px solid var(--border)' }}>
+            <span className="text-[9px] font-mono" style={{ color: 'var(--text-muted)' }}>{v}</span>
+          </div>
+        ))}
+      </div>
+    </SectionCard>
+  );
+}
+
+// ─── Multi-algorithmes ─────────────────────────────────────────────
+
+function AlgorithmsDemo() {
+  const [text, setText] = useState('Hello World !');
+  const [vKey, setVKey] = useState('SECRET');
+  const [xorKey, setXorKey] = useState('ma-cle');
+  const [algo, setAlgo] = useState<'vigenere' | 'xor'>('vigenere');
+
+  const results = useMemo(() => ({
+    vigenere: vigenereEncrypt(text, vKey),
+    xor: xorEncrypt(text, xorKey),
+  }), [text, vKey, xorKey]);
+
+  return (
+    <SectionCard>
+      <SectionTitle icon={<Radio size={18} />} color="var(--green)" label="Multi-algorithmes" />
+      <p className="text-xs mb-4" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif', lineHeight: 1.6 }}>
+        En plus du César, CRYPTOSYNC supporte <strong>Vigenère</strong> (clé mot, décalage par lettre) et <strong>XOR</strong> (sortie hexadécimale).
+      </p>
+      <div className="flex gap-2 mb-4">
+        {(['vigenere', 'xor'] as const).map(a => (
+          <button
+            key={a}
+            onClick={() => setAlgo(a)}
+            className="flex-1 px-3 py-2 rounded-[0.25rem] text-[11px] font-semibold uppercase transition-all"
+            style={{
+              background: algo === a ? 'var(--cyan-bg-strong)' : 'transparent',
+              color: algo === a ? 'var(--cyan)' : 'var(--text-muted)',
+              border: `1px solid ${algo === a ? 'var(--cyan-border)' : 'var(--border)'}`,
+            }}
+          >
+            {a === 'vigenere' ? 'Vigenère' : 'XOR'}
+          </button>
+        ))}
+      </div>
+      <input
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        className="w-full px-3 py-2 rounded-[0.25rem] text-xs mb-2"
+        style={{ background: 'var(--bg-input-solid)', border: '1px solid var(--border)', color: 'var(--text)', fontFamily: 'Manrope, sans-serif' }}
+        placeholder="Texte à chiffrer"
+      />
+      {algo === 'vigenere' ? (
+        <input value={vKey} onChange={(e) => setVKey(e.target.value)} className="w-full px-3 py-2 rounded-[0.25rem] text-xs mb-3" style={{ background: 'var(--bg-input-solid)', border: '1px solid var(--border)', color: 'var(--text)', fontFamily: 'Space Grotesk, monospace' }} placeholder="Clé mot (ex: SECRET)" />
+      ) : (
+        <input value={xorKey} onChange={(e) => setXorKey(e.target.value)} className="w-full px-3 py-2 rounded-[0.25rem] text-xs mb-3" style={{ background: 'var(--bg-input-solid)', border: '1px solid var(--border)', color: 'var(--text)', fontFamily: 'Space Grotesk, monospace' }} placeholder="Clé XOR" />
+      )}
+      <div className="p-3 rounded-[0.25rem]" style={{ background: 'var(--bg)', border: '1px solid var(--border)' }}>
+        <p className="text-[10px] uppercase tracking-wider font-semibold mb-1" style={{ color: 'var(--text-faint)', fontFamily: 'Manrope, sans-serif' }}>
+          Résultat {algo === 'vigenere' ? 'Vigenère' : 'XOR'}
+        </p>
+        <p className="text-xs font-mono break-all" style={{ color: 'var(--green)' }}>
+          {algo === 'vigenere' ? results.vigenere : results.xor}
+        </p>
+      </div>
+    </SectionCard>
+  );
+}
+
+// ─── Historique ────────────────────────────────────────────────────
+
+function HistoryDemo() {
+  return (
+    <SectionCard>
+      <SectionTitle icon={<History size={18} />} color="var(--cyan)" label="Historique des messages" />
+      <p className="text-xs mb-3" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif', lineHeight: 1.6 }}>
+        Chaque chiffrement/déchiffrement est enregistré dans <code className="px-1 py-0.5 rounded text-[10px]" style={{ background: 'var(--bg)', color: 'var(--cyan)', fontFamily: 'Space Grotesk, monospace' }}>sessionStorage</code>. L&apos;historique est automatiquement vidé à la fermeture de l&apos;onglet — aucune donnée n&apos;est conservée.
+      </p>
+      <div className="p-3 rounded-[0.25rem]" style={{ background: 'var(--bg)', border: '1px solid var(--border)' }}>
+        <div className="flex items-center gap-2 mb-2">
+          <History size={12} style={{ color: 'var(--cyan)' }} />
+          <span className="text-[10px] uppercase tracking-wider font-semibold" style={{ color: 'var(--text-faint)', fontFamily: 'Manrope, sans-serif' }}>
+            Exemple de panneau
+          </span>
+        </div>
+        <div className="space-y-1.5">
+          {[
+            { mode: 'Chiffré' as const, proto: 'César Dynamique', text: "Bonjour le monde → ..." },
+            { mode: 'Déchiffré' as const, proto: 'AES-256-GCM', text: "CS1:salt:iv:ct → ..." },
+          ].map((e, i) => (
+            <div key={i} className="flex items-center gap-2 px-2 py-1.5 rounded-[0.25rem]" style={{ background: 'var(--bg-panel-solid)' }}>
+              <span className="text-[9px] font-bold uppercase" style={{ color: e.mode === 'Chiffré' ? 'var(--cyan)' : 'var(--green)' }}>
+                {e.mode}
+              </span>
+              <span className="text-[9px] px-1 py-0.5 rounded" style={{ background: 'var(--bg-panel-hover)', color: 'var(--text-muted)', fontFamily: 'Space Grotesk, monospace' }}>
+                {e.proto}
+              </span>
+              <span className="text-[9px] truncate ml-auto" style={{ color: 'var(--text-faint)' }}>{e.text}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </SectionCard>
+  );
+}
+
+// ─── Partage P2P ───────────────────────────────────────────────────
+
+function P2PDemo() {
+  return (
+    <SectionCard>
+      <SectionTitle icon={<Users size={18} />} color="var(--green)" label="Partage P2P (WebRTC)" />
+      <p className="text-xs mb-3" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif', lineHeight: 1.6 }}>
+        Échangez des messages chiffrés directement entre appareils via WebRTC Data Channel. Aucun serveur — le signal passe par QR code ou copier-coller.
+      </p>
+      <div className="grid grid-cols-3 gap-2 text-center mb-3">
+        {[
+          { label: 'Hôte', desc: 'Crée une offre SDP', icon: <KeyRound size={14} /> },
+          { label: 'QR / Copie', desc: 'Signal affiché', icon: <Copy size={14} /> },
+          { label: 'Guest', desc: 'Répond & connecte', icon: <Globe size={14} /> },
+        ].map((s, i) => (
+          <div key={i} className="p-2.5 rounded-[0.25rem]" style={{ background: 'var(--bg)', border: '1px solid var(--border)' }}>
+            <div className="flex justify-center mb-1" style={{ color: 'var(--green)' }}>{s.icon}</div>
+            <p className="text-[10px] font-semibold" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif' }}>{s.label}</p>
+            <p className="text-[9px]" style={{ color: 'var(--text-faint)' }}>{s.desc}</p>
+          </div>
+        ))}
+      </div>
+      <a href="/share" className="block text-center px-4 py-2 rounded-[0.25rem] text-xs font-semibold transition-all hover:opacity-80" style={{ background: 'var(--green-bg)', border: '1px solid var(--green-border)', color: 'var(--green)' }}>
+        Essayer le partage P2P →
+      </a>
+    </SectionCard>
+  );
+}
+
 // ─── Page principale ───────────────────────────────────────────────
 
 export default function DemoPage() {
@@ -797,6 +954,10 @@ export default function DemoPage() {
             <CesarExplanation />
             <PivotDemo />
             <StepByStepDemo />
+            <ThemeDemo />
+            <AlgorithmsDemo />
+            <HistoryDemo />
+            <P2PDemo />
           </>
         ) : (
           <>
@@ -804,6 +965,10 @@ export default function DemoPage() {
             <StepByStepDemo />
             <PivotDemo />
             <AesDemo />
+            <ThemeDemo />
+            <AlgorithmsDemo />
+            <HistoryDemo />
+            <P2PDemo />
           </>
         )}
       </div>
