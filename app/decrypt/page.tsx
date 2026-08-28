@@ -9,6 +9,8 @@ import { decryptAes } from '@/lib/aesEngine';
 import { copyToClipboard } from '@/lib/exportKey';
 import { getActiveKey, getActiveLetter, getActiveVaultId, setActiveKey, setActiveLetter, setActiveVaultId, VaultItem } from '@/lib/storage';
 import { loadVaults } from '@/lib/vaultStore';
+import { addHistory } from '@/lib/historyStore';
+import HistoryPanel from '@/components/HistoryPanel';
 
 const PROTOCOL_OPTIONS = [
   'César Dynamique (Ponctuation)',
@@ -64,6 +66,7 @@ export default function DecryptPage() {
       const result = await applyDecrypt(ciphertext, shift, protocol, keyInput);
       setPlaintext(result);
       setIntegrity(result.length > 0 ? 100 : 0);
+      addHistory({ mode: 'decrypt', protocol, inputPreview: ciphertext.slice(0, 80), outputPreview: result.slice(0, 80) });
       showToast(protocol === 'AES-256-GCM' ? 'Déchiffrement AES réussi !' : 'Déchiffrement réussi !', 'success');
     } catch (err) {
       setPlaintext('');
@@ -344,15 +347,20 @@ export default function DecryptPage() {
             className="flex items-start gap-3 p-4 rounded-[0.5rem] fade-up fade-up-3"
             style={{ background: 'rgba(68,246,163,0.04)', border: '1px solid rgba(68,246,163,0.12)' }}
           >
-            <ShieldCheck size={18} color="#44f6a3" className="flex-shrink-0 mt-0.5" />
+            <ShieldCheck size={18} color="var(--green)" className="flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-xs font-semibold mb-1" style={{ color: '#44f6a3', fontFamily: 'Space Grotesk, sans-serif' }}>
+              <p className="text-xs font-semibold mb-1" style={{ color: 'var(--green)', fontFamily: 'Space Grotesk, sans-serif' }}>
                 Déchiffrement 100% Local
               </p>
               <p className="text-xs" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif', lineHeight: 1.6 }}>
                 Aucune donnée ne quitte votre appareil. L&apos;algorithme s&apos;exécute entièrement dans votre navigateur.
               </p>
             </div>
+          </div>
+
+          {/* History */}
+          <div className="fade-up fade-up-3 mt-4">
+            <HistoryPanel />
           </div>
 
         </div>

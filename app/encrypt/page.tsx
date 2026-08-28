@@ -9,6 +9,8 @@ import { encryptAes } from '@/lib/aesEngine';
 import { copyToClipboard } from '@/lib/exportKey';
 import { getActiveKey, getActiveLetter, getActiveVaultId } from '@/lib/storage';
 import { loadVaults } from '@/lib/vaultStore';
+import { addHistory } from '@/lib/historyStore';
+import HistoryPanel from '@/components/HistoryPanel';
 
 const PROTOCOL_OPTIONS = [
   'César Dynamique (Ponctuation)',
@@ -71,7 +73,9 @@ export default function EncryptPage() {
     if (!keyInput.trim()) { showToast('Clé manquante — saisissez votre clé', 'error'); return; }
     try {
       const shift = calculateShift(keyInput);
-      setCiphertext(await applyEncrypt(plaintext, shift, protocol, keyInput));
+      const output = await applyEncrypt(plaintext, shift, protocol, keyInput);
+      setCiphertext(output);
+      addHistory({ mode: 'encrypt', protocol, inputPreview: plaintext.slice(0, 80), outputPreview: output.slice(0, 80) });
       showToast(protocol === 'AES-256-GCM' ? 'Chiffrement AES appliqué !' : 'Chiffrement appliqué !', 'success');
     } catch {
       showToast('Échec du chiffrement', 'error');
@@ -320,7 +324,12 @@ export default function EncryptPage() {
 
           {/* Security bar */}
           <div className="glass-panel rounded-[0.5rem] p-4 fade-up fade-up-4">
-            <SecurityBar label="Encryption Strength" color="#00f2ff" initialValue={85} />
+            <SecurityBar label="Encryption Strength" color="var(--cyan)" initialValue={85} />
+          </div>
+
+          {/* History */}
+          <div className="fade-up fade-up-4 mt-4">
+            <HistoryPanel />
           </div>
 
         </div>
