@@ -77,8 +77,8 @@ export default function InstallPrompt() {
       <div
         className="glass-panel rounded-[0.5rem] p-4 glow-cyan"
         style={{
-          border: '1px solid rgba(0,242,255,0.25)',
-          boxShadow: '0 8px 40px rgba(0,0,0,0.6), 0 0 20px rgba(0,242,255,0.1)',
+          border: '1px solid var(--cyan-border)',
+          boxShadow: '0 8px 40px rgba(0,0,0,0.15), 0 0 20px var(--cyan-bg)',
         }}
       >
         {/* Header */}

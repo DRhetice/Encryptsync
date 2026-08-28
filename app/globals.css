@@ -42,19 +42,79 @@
 
 /* Base */
 body {
-  background: #05070a;
-  color: #e1e2e7;
+  background: var(--bg);
+  color: var(--text);
   font-family: "Manrope", sans-serif;
   min-height: 100dvh;
   overflow-x: hidden;
 }
 
+/* Thème dark (défaut) */
+:root, [data-theme="dark"] {
+  --bg: #05070a;
+  --bg-panel: rgba(5, 7, 10, 0.6);
+  --bg-panel-solid: #111417;
+  --bg-panel-hover: rgba(255,255,255,0.04);
+  --bg-input: transparent;
+  --bg-input-solid: #1d2023;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.12);
+  --text: #e1e2e7;
+  --text-secondary: #b9cacb;
+  --text-muted: #849495;
+  --text-faint: #4b5563;
+  --cyan: #00f2ff;
+  --cyan-bg: rgba(0,242,255,0.06);
+  --cyan-bg-strong: rgba(0,242,255,0.12);
+  --cyan-border: rgba(0,242,255,0.25);
+  --green: #44f6a3;
+  --green-bg: rgba(68,246,163,0.06);
+  --green-bg-strong: rgba(68,246,163,0.12);
+  --green-border: rgba(68,246,163,0.25);
+  --red: #ffb4ab;
+  --red-bg: rgba(255,180,171,0.08);
+  --red-border: rgba(255,180,171,0.25);
+  --blue: #7dd3fc;
+  --grid-opacity: 0.02;
+  --shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+/* Thème clair */
+[data-theme="light"] {
+  --bg: #f0f2f5;
+  --bg-panel: rgba(255, 255, 255, 0.8);
+  --bg-panel-solid: #ffffff;
+  --bg-panel-hover: rgba(0,0,0,0.03);
+  --bg-input: transparent;
+  --bg-input-solid: #f0f2f5;
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.12);
+  --text: #1a1d21;
+  --text-secondary: #4a5568;
+  --text-muted: #718096;
+  --text-faint: #a0aec0;
+  --cyan: #0891b2;
+  --cyan-bg: rgba(8,145,178,0.06);
+  --cyan-bg-strong: rgba(8,145,178,0.12);
+  --cyan-border: rgba(8,145,178,0.3);
+  --green: #059669;
+  --green-bg: rgba(5,150,105,0.06);
+  --green-bg-strong: rgba(5,150,105,0.12);
+  --green-border: rgba(5,150,105,0.3);
+  --red: #dc2626;
+  --red-bg: rgba(220,38,38,0.06);
+  --red-border: rgba(220,38,38,0.2);
+  --blue: #2563eb;
+  --grid-opacity: 0.03;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
 /* Glass panel */
 .glass-panel {
-  background: rgba(5, 7, 10, 0.6);
+  background: var(--bg-panel);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
 }
 
 /* Glow effects */
@@ -150,3 +210,24 @@ body {
 .snap-center {
   scroll-snap-align: center;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   Thème — classes utilitaires
+   Remplacent les couleurs inline hardcoded par des variables
+   ═══════════════════════════════════════════════════════════════ */
+
+.t-bg           { background: var(--bg); }
+.t-bg-panel     { background: var(--bg-panel-solid); }
+.t-text         { color: var(--text); }
+.t-text-sec     { color: var(--text-secondary); }
+.t-text-muted   { color: var(--text-muted); }
+.t-text-faint   { color: var(--text-faint); }
+.t-cyan         { color: var(--cyan); }
+.t-green        { color: var(--green); }
+.t-red          { color: var(--red); }
+.t-blue         { color: var(--blue); }
+.t-border       { border-color: var(--border); }
+.t-border-strong { border-color: var(--border-strong); }
+
+/* Pour les éléments avec style inline : variables CSS utilisables
+   Ex: style={{ background: 'var(--bg-panel-solid)', color: 'var(--text)' }} */

@@ -93,11 +93,11 @@ export default function VaultPage() {
         <div>
           <h1
             className="text-3xl md:text-4xl font-bold tracking-tight mb-1"
-            style={{ fontFamily: 'Space Grotesk, sans-serif', color: '#e1e2e7' }}
+            style={{ fontFamily: 'Space Grotesk, sans-serif', color: 'var(--text)' }}
           >
             Vault Explorer
           </h1>
-          <p style={{ color: '#849495', fontFamily: 'Manrope, sans-serif', fontSize: 14 }}>
+          <p style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif', fontSize: 14 }}>
             {vaults.length} configuration{vaults.length !== 1 ? 's' : ''} sauvegardée{vaults.length !== 1 ? 's' : ''}
           </p>
         </div>
@@ -125,7 +125,7 @@ export default function VaultPage() {
         <div className="md:col-span-1 glass-panel rounded-[0.5rem] p-5 flex flex-col items-center gap-4 fade-up fade-up-2">
           <div className="flex items-center gap-2 self-start">
             <QrCode size={18} color="#00f2ff" />
-            <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+            <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif' }}>
               Sync via QR
             </span>
           </div>
@@ -154,7 +154,7 @@ export default function VaultPage() {
             </span>
           </div>
 
-          <p className="text-xs text-center" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+          <p className="text-xs text-center" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif' }}>
             {selectedVault ? `Vault : ${selectedVault.name}` : vaults.length > 0 ? `Vault : ${vaults[0].name}` : 'Aucun vault sélectionné'}
           </p>
         </div>
@@ -165,10 +165,10 @@ export default function VaultPage() {
             <button
               onClick={() => setShowModal(true)}
               className="w-full h-full min-h-[200px] rounded-[0.5rem] flex flex-col items-center justify-center gap-3 transition-colors hover:border-[rgba(0,242,255,0.3)]"
-              style={{ border: '2px dashed rgba(255,255,255,0.12)' }}
+              style={{ border: '2px dashed var(--border-strong)' }}
             >
               <PlusCircle size={36} color="#849495" />
-              <span className="text-sm" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+              <span className="text-sm" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif' }}>
                 + Create New Vault
               </span>
             </button>
@@ -186,10 +186,10 @@ export default function VaultPage() {
               <button
                 onClick={() => setShowModal(true)}
                 className="rounded-[0.5rem] flex flex-col items-center justify-center gap-2 py-8 transition-colors hover:border-[rgba(0,242,255,0.3)]"
-                style={{ border: '2px dashed rgba(255,255,255,0.1)' }}
+                style={{ border: '2px dashed var(--border)' }}
               >
                 <PlusCircle size={28} color="#849495" />
-                <span className="text-xs" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                <span className="text-xs" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif' }}>
                   + Create New Vault
                 </span>
               </button>
@@ -201,7 +201,7 @@ export default function VaultPage() {
         <div className="md:col-span-3 glass-panel rounded-[0.5rem] p-5 fade-up fade-up-3">
           <div className="flex items-center gap-2 mb-4">
             <Activity size={18} color="#44f6a3" className="radar-pulse" />
-            <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+            <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif' }}>
               SYSTEM INTEGRITY
             </span>
           </div>
@@ -222,12 +222,12 @@ export default function VaultPage() {
         >
           <div
             className="glass-panel rounded-[0.5rem] p-5 md:p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
-            style={{ border: '1px solid rgba(0,242,255,0.2)', boxShadow: '0 0 40px rgba(0,242,255,0.08)' }}
+            style={{ border: '1px solid var(--cyan-border)', boxShadow: '0 0 40px var(--cyan-bg)' }}
           >
             <div className="flex items-center justify-between mb-6">
               <h2
                 className="text-lg font-bold"
-                style={{ fontFamily: 'Space Grotesk, sans-serif', color: '#e1e2e7' }}
+                style={{ fontFamily: 'Space Grotesk, sans-serif', color: 'var(--text)' }}
               >
                 Nouveau Vault
               </h2>
@@ -239,7 +239,7 @@ export default function VaultPage() {
             <div className="flex flex-col gap-4">
               {/* Nom */}
               <div>
-                <label className="text-[11px] uppercase tracking-widest font-semibold block mb-1.5" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                <label className="text-[11px] uppercase tracking-widest font-semibold block mb-1.5" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif' }}>
                   Nom du vault
                 </label>
                 <input
@@ -248,13 +248,13 @@ export default function VaultPage() {
                   onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                   placeholder="Ex: Alice, Famille, Travail..."
                   className="w-full py-2.5 px-3 rounded-[0.25rem] bg-transparent outline-none text-sm"
-                  style={{ border: '1px solid rgba(255,255,255,0.12)', color: '#e1e2e7', fontFamily: 'Manrope, sans-serif', caretColor: '#00f2ff' }}
+                  style={{ border: '1px solid var(--border-strong)', color: 'var(--text)', fontFamily: 'Manrope, sans-serif', caretColor: '#00f2ff' }}
                 />
               </div>
 
               {/* Clé */}
               <div>
-                <label className="text-[11px] uppercase tracking-widest font-semibold block mb-1.5" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                <label className="text-[11px] uppercase tracking-widest font-semibold block mb-1.5" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif' }}>
                   Clé secrète
                 </label>
                 <input
@@ -263,30 +263,30 @@ export default function VaultPage() {
                   onChange={e => setForm(f => ({ ...f, key: e.target.value.toUpperCase() }))}
                   placeholder="Ex: A, AMI, SECRET..."
                   className="w-full py-2.5 px-3 rounded-[0.25rem] bg-transparent outline-none text-sm"
-                  style={{ border: '1px solid rgba(255,255,255,0.12)', color: '#00f2ff', fontFamily: 'monospace', letterSpacing: '0.08em', caretColor: '#00f2ff' }}
+                  style={{ border: '1px solid var(--border-strong)', color: 'var(--cyan)', fontFamily: 'monospace', letterSpacing: '0.08em', caretColor: '#00f2ff' }}
                 />
               </div>
 
               {/* Lettre de décalage */}
               <div>
-                <label className="text-[11px] uppercase tracking-widest font-semibold block mb-1.5" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                <label className="text-[11px] uppercase tracking-widest font-semibold block mb-1.5" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif' }}>
                   Lettre de décalage
                 </label>
                 <select
                   value={form.offsetLetter}
                   onChange={e => setForm(f => ({ ...f, offsetLetter: e.target.value }))}
                   className="w-full py-2.5 px-3 rounded-[0.25rem] bg-transparent outline-none text-sm"
-                  style={{ border: '1px solid rgba(255,255,255,0.12)', color: '#e1e2e7', fontFamily: 'Manrope, sans-serif', background: '#1d2023' }}
+                  style={{ border: '1px solid var(--border-strong)', color: 'var(--text)', fontFamily: 'Manrope, sans-serif', background: 'var(--bg-panel-solid)' }}
                 >
                   {'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => (
-                    <option key={l} value={l} style={{ background: '#1d2023' }}>{l}</option>
+                    <option key={l} value={l} style={{ background: 'var(--bg-panel-solid)' }}>{l}</option>
                   ))}
                 </select>
               </div>
 
               {/* Icône */}
               <div>
-                <label className="text-[11px] uppercase tracking-widest font-semibold block mb-1.5" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                <label className="text-[11px] uppercase tracking-widest font-semibold block mb-1.5" style={{ color: 'var(--text-secondary)', fontFamily: 'Manrope, sans-serif' }}>
                   Icône
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -298,7 +298,7 @@ export default function VaultPage() {
                       className="w-9 h-9 rounded-[0.25rem] flex items-center justify-center transition-all"
                       style={{
                         background: form.icon === icon ? 'rgba(0,242,255,0.15)' : 'rgba(255,255,255,0.04)',
-                        border: `1px solid ${form.icon === icon ? 'rgba(0,242,255,0.5)' : 'rgba(255,255,255,0.08)'}`,
+                        border: `1px solid ${form.icon === icon ? 'rgba(0,242,255,0.5)' : 'var(--border)'}`,
                       }}
                     >
                       <VaultIcon name={icon} size={18} color={form.icon === icon ? '#00f2ff' : '#849495'} />

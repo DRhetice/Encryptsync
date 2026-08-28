@@ -52,7 +52,7 @@ export default function GeneratorPage() {
         <div className="flex items-center gap-2 mb-2 flex-wrap">
           <span
             className="text-[10px] px-2 py-0.5 rounded-sm uppercase tracking-widest font-medium"
-            style={{ background: 'rgba(0,242,255,0.1)', color: '#00f2ff', fontFamily: 'Manrope, sans-serif' }}
+            style={{ background: 'rgba(0,242,255,0.1)', color: 'var(--cyan)', fontFamily: 'Manrope, sans-serif' }}
           >
             v1.0 STABLE
           </span>
@@ -65,11 +65,11 @@ export default function GeneratorPage() {
         </div>
         <h1
           className="text-3xl md:text-4xl font-bold tracking-tight mb-1"
-          style={{ fontFamily: 'Space Grotesk, sans-serif', color: '#e1e2e7' }}
+          style={{ fontFamily: 'Space Grotesk, sans-serif', color: 'var(--text)' }}
         >
           KEY_GENERATOR
         </h1>
-        <p style={{ color: '#849495', fontFamily: 'Manrope, sans-serif', fontSize: 14 }}>
+        <p style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif', fontSize: 14 }}>
           Sélectionnez une lettre de décalage pour générer votre clé de chiffrement personnalisée.
         </p>
       </div>
@@ -84,12 +84,12 @@ export default function GeneratorPage() {
               <Settings2 size={18} color="#00f2ff" />
               <span
                 className="text-[11px] uppercase tracking-widest font-semibold"
-                style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}
+                style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}
               >
                 INITIAL_OFFSET_CONFIG
               </span>
             </div>
-            <p className="text-sm mb-4" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+            <p className="text-sm mb-4" style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}>
               La lettre sélectionnée détermine le décalage initial. Partagez cette lettre avec votre correspondant.
             </p>
 
@@ -98,17 +98,17 @@ export default function GeneratorPage() {
             <div className="mt-4 flex items-center justify-between gap-2 flex-wrap">
               <span
                 className="text-xs"
-                style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}
+                style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}
               >
                 Décalage calculé
               </span>
               <div
                 className="flex items-center gap-2 px-3 py-1.5 rounded-[0.25rem]"
-                style={{ background: 'rgba(0,242,255,0.08)', border: '1px solid rgba(0,242,255,0.2)' }}
+                style={{ background: 'var(--cyan-bg)', border: '1px solid rgba(0,242,255,0.2)' }}
               >
                 <span
                   className="text-sm font-bold"
-                  style={{ color: '#00f2ff', fontFamily: 'Space Grotesk, sans-serif' }}
+                  style={{ color: 'var(--cyan)', fontFamily: 'Space Grotesk, sans-serif' }}
                 >
                   Selected Offset : {letter} = {shift}
                 </span>
@@ -127,7 +127,7 @@ export default function GeneratorPage() {
               <Activity size={18} color="#44f6a3" />
               <span
                 className="text-[11px] uppercase tracking-widest font-semibold"
-                style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}
+                style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}
               >
                 LIVE_KEY_STREAM
               </span>
@@ -135,7 +135,7 @@ export default function GeneratorPage() {
 
             <p
               className="text-xl font-bold tracking-widest mb-3 break-all"
-              style={{ fontFamily: 'monospace', color: '#00f2ff', letterSpacing: '0.08em' }}
+              style={{ fontFamily: 'monospace', color: 'var(--cyan)', letterSpacing: '0.08em' }}
             >
               {streamKey}
             </p>
@@ -146,7 +146,7 @@ export default function GeneratorPage() {
             >
               <span
                 className="text-[10px] font-bold uppercase tracking-widest"
-                style={{ color: '#00f2ff', fontFamily: 'Manrope, sans-serif' }}
+                style={{ color: 'var(--cyan)', fontFamily: 'Manrope, sans-serif' }}
               >
                 ROT-{shift} OFFSET
               </span>
@@ -164,7 +164,7 @@ export default function GeneratorPage() {
               <Tag size={18} color="#00f2ff" />
               <span
                 className="text-[11px] uppercase tracking-widest font-semibold"
-                style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}
+                style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}
               >
                 CODE DE STYLE
               </span>
@@ -207,7 +207,7 @@ export default function GeneratorPage() {
               <Radar size={18} color="#44f6a3" className="radar-pulse" />
               <span
                 className="text-[11px] uppercase tracking-widest font-semibold"
-                style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}
+                style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}
               >
                 SECURITY_SCANNER
               </span>
@@ -218,7 +218,7 @@ export default function GeneratorPage() {
 
             <div className="flex items-center gap-2 mt-1 p-3 rounded-[0.25rem]" style={{ background: 'rgba(68,246,163,0.05)', border: '1px solid rgba(68,246,163,0.15)' }}>
               <Shield size={16} color="#44f6a3" />
-              <span className="text-xs" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+              <span className="text-xs" style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}>
                 Aucune donnée transmise — chiffrement 100% local
               </span>
             </div>

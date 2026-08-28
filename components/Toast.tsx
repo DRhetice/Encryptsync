@@ -58,11 +58,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             className="flex items-center gap-2 px-4 py-2.5 rounded-[0.5rem] text-sm font-medium"
             style={{
-              background: '#282a2e',
+              background: 'var(--bg-panel-solid)',
               border: `1px solid ${color[t.type]}30`,
               color: color[t.type],
               fontFamily: 'Manrope, sans-serif',
-              boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
+              boxShadow: 'var(--shadow)',
               animation: 'fade-up 0.3s ease forwards',
               minWidth: 200,
             }}

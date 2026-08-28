@@ -46,7 +46,7 @@ export default function KeySelector({ selected, onChange }: KeySelectorProps) {
               height: 72,
               transform: `scale(${scale})`,
               opacity,
-              background: isActive ? 'rgba(0, 242, 255, 0.08)' : 'rgba(255,255,255,0.02)',
+              background: isActive ? 'var(--cyan-bg)' : 'rgba(255,255,255,0.02)',
               cursor: 'pointer',
             }}
           >
@@ -55,7 +55,7 @@ export default function KeySelector({ selected, onChange }: KeySelectorProps) {
               style={{
                 fontFamily: 'Space Grotesk, sans-serif',
                 fontSize: isActive ? 28 : 20,
-                color: isActive ? '#00f2ff' : '#b9cacb',
+                color: isActive ? 'var(--cyan)' : 'var(--text-secondary)',
                 lineHeight: 1,
               }}
             >

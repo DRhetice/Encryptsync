@@ -3,6 +3,7 @@ import './globals.css';
 import TopAppBar from '@/components/TopAppBar';
 import BottomNavBar from '@/components/BottomNavBar';
 import { ToastProvider } from '@/components/Toast';
+import { ThemeProvider } from '@/components/ThemeContext';
 import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 import InstallPrompt from '@/components/InstallPrompt';
 
@@ -46,7 +47,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr">
       <body>
         <ServiceWorkerRegistration />
-        <ToastProvider>
+        <ThemeProvider>
+          <ToastProvider>
           {/* Fond décoratif fixe */}
           <div
             className="fixed inset-0 pointer-events-none z-0 bg-grid-overlay"
@@ -89,6 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <BottomNavBar />
           <InstallPrompt />
         </ToastProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

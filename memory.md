@@ -86,6 +86,13 @@ Voir `ROADMAP.md` pour la liste complète des idées priorisées (AES-256 réel,
 
 ## 📅 Journal des sessions
 
+### 🗓️ 2026-08-26 — Bouton install PWA (demo + vault)
+
+**Fichiers touchés :**
+- `components/InstallButton.tsx` → créé : composant réutilisable (détection `beforeinstallprompt`, badge "Installée" si standalone)
+- `app/demo/page.tsx` → bouton dans le header
+- `app/vault/page.tsx` → bouton à côté du "Ajouter un style"
+
 ### 🗓️ 2026-08-26 — Page démo interactive + navigation /demo
 
 **Fichiers touchés :**

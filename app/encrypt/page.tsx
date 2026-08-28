@@ -97,7 +97,7 @@ export default function EncryptPage() {
         <div className="flex items-center gap-2 mb-2 flex-wrap">
           <span
             className="text-[10px] px-2 py-0.5 rounded-sm uppercase tracking-widest font-medium"
-            style={{ background: 'rgba(0,242,255,0.1)', color: '#00f2ff', fontFamily: 'Manrope, sans-serif' }}
+            style={{ background: 'rgba(0,242,255,0.1)', color: 'var(--cyan)', fontFamily: 'Manrope, sans-serif' }}
           >
             Protocol: César Cipher
           </span>
@@ -119,11 +119,11 @@ export default function EncryptPage() {
         </div>
         <h1
           className="text-3xl md:text-4xl font-bold tracking-tight mb-1"
-          style={{ fontFamily: 'Space Grotesk, sans-serif', color: '#e1e2e7' }}
+          style={{ fontFamily: 'Space Grotesk, sans-serif', color: 'var(--text)' }}
         >
           CRYPTER_DATA
         </h1>
-        <p style={{ color: '#849495', fontFamily: 'Manrope, sans-serif', fontSize: 14 }}>
+        <p style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif', fontSize: 14 }}>
           Chiffrez votre message avec le décalage César. Sélectionnez le même protocole que votre correspondant.
         </p>
       </div>
@@ -136,7 +136,7 @@ export default function EncryptPage() {
           <div className="glass-panel rounded-[0.5rem] p-4 fade-up fade-up-1">
             <div className="flex items-center gap-2 mb-2">
               <KeyRound size={16} color="#00f2ff" />
-              <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+              <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}>
                 Clé de chiffrement
               </span>
             </div>
@@ -148,15 +148,15 @@ export default function EncryptPage() {
               className="w-full bg-transparent outline-none text-sm font-medium"
               style={{
                 fontFamily: 'monospace',
-                color: '#00f2ff',
+                color: 'var(--cyan)',
                 caretColor: '#00f2ff',
                 letterSpacing: '0.05em',
               }}
               maxLength={32}
             />
             {keyInput && (
-              <p className="text-[11px] mt-1" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
-                Décalage calculé : <span style={{ color: '#00f2ff' }}>{shift}</span>
+              <p className="text-[11px] mt-1" style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}>
+                Décalage calculé : <span style={{ color: 'var(--cyan)' }}>{shift}</span>
               </p>
             )}
           </div>
@@ -165,7 +165,7 @@ export default function EncryptPage() {
           <div className="glass-panel rounded-[0.5rem] p-4 fade-up fade-up-1">
             <div className="flex items-center gap-2 mb-2">
               <SlidersHorizontal size={16} color="#00f2ff" />
-              <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+              <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}>
                 Protocol Strategy
               </span>
             </div>
@@ -173,10 +173,10 @@ export default function EncryptPage() {
               value={protocol}
               onChange={e => setProtocol(e.target.value)}
               className="w-full bg-transparent outline-none text-sm py-1"
-              style={{ color: '#e1e2e7', fontFamily: 'Manrope, sans-serif', cursor: 'pointer' }}
+              style={{ color: 'var(--text)', fontFamily: 'Manrope, sans-serif', cursor: 'pointer' }}
             >
               {PROTOCOL_OPTIONS.map(opt => (
-                <option key={opt} value={opt} style={{ background: '#1d2023' }}>{opt}</option>
+                <option key={opt} value={opt} style={{ background: 'var(--bg-panel-solid)' }}>{opt}</option>
               ))}
             </select>
           </div>
@@ -187,12 +187,12 @@ export default function EncryptPage() {
               className="absolute top-0 right-0 pointer-events-none"
               style={{
                 width: 200, height: 200,
-                background: 'radial-gradient(circle, rgba(0,242,255,0.06) 0%, transparent 70%)',
+                background: 'radial-gradient(circle, var(--cyan-bg) 0%, transparent 70%)',
               }}
             />
             <div className="flex items-center gap-2 mb-3">
               <PenLine size={16} color="#00f2ff" />
-              <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+              <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}>
                 INPUT_PLAINTEXT
               </span>
             </div>
@@ -206,14 +206,14 @@ export default function EncryptPage() {
               style={{
                 fontFamily: 'monospace',
                 fontSize: 14,
-                color: '#e1e2e7',
+                color: 'var(--text)',
                 caretColor: '#00f2ff',
                 lineHeight: 1.6,
               }}
             />
 
             <div className="flex items-center justify-between mt-2 pt-2 flex-wrap gap-2" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-              <span className="text-[11px]" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+              <span className="text-[11px]" style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}>
                 {plaintext.length} caractères
               </span>
               <div
@@ -234,7 +234,7 @@ export default function EncryptPage() {
           >
             <Info size={18} color="#00f2ff" className="flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-xs font-semibold mb-0.5" style={{ color: '#00f2ff', fontFamily: 'Space Grotesk, sans-serif' }}>
+              <p className="text-xs font-semibold mb-0.5" style={{ color: 'var(--cyan)', fontFamily: 'Space Grotesk, sans-serif' }}>
                 {protocol === 'César Dynamique (Ponctuation)'
                   ? 'Mode actif : Pivot sur "." uniquement'
                   : protocol === 'Mode Hybride'
@@ -243,7 +243,7 @@ export default function EncryptPage() {
                   ? 'Mode actif : AES-256-GCM (PBKDF2 210 000 itérations) — recommandé'
                   : 'Mode actif : Décalage fixe — aucun pivot'}
               </p>
-              <p className="text-xs" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+              <p className="text-xs" style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}>
                 {protocol === 'AES-256-GCM'
                   ? 'La clé peut être une phrase secrète de longueur libre. Casse, chiffres et accents sont chiffrés.'
                   : 'Lettres et chiffres sont chiffrés ; les accents sont translittérés (é → e). Votre correspondant doit utiliser le même protocole.'}
@@ -261,10 +261,10 @@ export default function EncryptPage() {
             className="btn-shimmer w-full py-6 rounded-[0.5rem] font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-[0.98] fade-up fade-up-2"
             style={{
               background: 'linear-gradient(135deg, rgba(0,242,255,0.15), rgba(68,246,163,0.1))',
-              border: '1px solid rgba(0,242,255,0.3)',
-              color: '#00f2ff',
+              border: '1px solid var(--cyan-border)',
+              color: 'var(--cyan)',
               fontFamily: 'Space Grotesk, sans-serif',
-              boxShadow: '0 0 30px rgba(0,242,255,0.08)',
+              boxShadow: '0 0 30px var(--cyan-bg)',
             }}
           >
             <Lock size={28} />
@@ -276,7 +276,7 @@ export default function EncryptPage() {
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <ArrowRightFromLine size={16} color="#44f6a3" />
-                <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                <span className="text-[11px] uppercase tracking-widest font-semibold" style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}>
                   ENCRYPTED_RESULT
                 </span>
               </div>
@@ -311,7 +311,7 @@ export default function EncryptPage() {
                     }}
                   />
                 ))}
-                <p className="text-xs mt-2" style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}>
+                <p className="text-xs mt-2" style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}>
                   Le résultat apparaît ici...
                 </p>
               </div>

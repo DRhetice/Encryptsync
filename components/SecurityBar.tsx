@@ -13,7 +13,7 @@ const SEGMENTS = 20;
 
 export default function SecurityBar({
   label = 'Security Level',
-  color = '#00f2ff',
+  color = 'var(--cyan)',
   initialValue = 87,
   animate = true,
 }: SecurityBarProps) {
@@ -39,7 +39,7 @@ export default function SecurityBar({
       <div className="flex justify-between items-center">
         <span
           className="text-[11px] font-medium uppercase tracking-widest"
-          style={{ color: '#849495', fontFamily: 'Manrope, sans-serif' }}
+          style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}
         >
           {label}
         </span>
@@ -57,7 +57,7 @@ export default function SecurityBar({
             data-filled={i < filled ? 'true' : 'false'}
             className="flex-1 h-1.5 rounded-[1px] transition-all duration-500"
             style={{
-              background: i < filled ? color : 'rgba(255,255,255,0.08)',
+              background: i < filled ? color : 'rgba(128,128,128,0.12)',
               opacity: i < filled ? (1 - (filled - i) * 0.02) : 1,
               boxShadow: i === filled - 1 && i < filled ? `0 0 6px ${color}88` : 'none',
             }}
