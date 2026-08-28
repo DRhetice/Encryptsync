@@ -86,6 +86,16 @@ Voir `ROADMAP.md` pour la liste complète des idées priorisées (AES-256 réel,
 
 ## 📅 Journal des sessions
 
+### 🗓️ 2026-08-26 — Page démo interactive + navigation /demo
+
+**Fichiers touchés :**
+- `app/demo/page.tsx` → créé : page pédagogique interactive (770+ lignes)
+- `components/TopAppBar.tsx` + `BottomNavBar.tsx` → ajout route /demo (icone BookOpen)
+- `public/manifest.json` → raccourci Demo ajouté
+
+**État réel après action :**
+- lint 0 erreur · tsc OK · 106/106 tests · build prod OK (6 routes statiques dont /demo)
+
 ### 🗓️ 2026-08-26 — v0.2.0 : AES-256-GCM réel, charset étendu, vaults IndexedDB, a11y
 
 **Fichiers touchés :**

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { KeyRound, Lock, LockOpen, FolderKey } from 'lucide-react';
+import { KeyRound, Lock, LockOpen, FolderKey, BookOpen } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 interface NavItem {
@@ -16,6 +16,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/encrypt', label: 'Encrypt',   Icon: Lock      },
   { href: '/decrypt', label: 'Decrypt',   Icon: LockOpen  },
   { href: '/vault',   label: 'Vault',     Icon: FolderKey },
+  { href: '/demo',    label: 'Demo',      Icon: BookOpen  },
 ];
 
 export default function BottomNavBar() {

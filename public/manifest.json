@@ -42,6 +42,12 @@
       "short_name": "Decrypt",
       "url": "/decrypt",
       "icons": [{ "src": "/icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Demo",
+      "short_name": "Demo",
+      "url": "/demo",
+      "icons": [{ "src": "/icon-96x96.png", "sizes": "96x96" }]
     }
   ]
 }
