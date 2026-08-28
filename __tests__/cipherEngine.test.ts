@@ -1,4 +1,4 @@
-import { calculateShift, encrypt, decrypt, encryptStandard, decryptStandard, generateStyleCode, generateStreamKey, stripAccents } from '@/lib/cipherEngine';
+import { calculateShift, encrypt, decrypt, encryptStandard, decryptStandard, generateStyleCode, generateStreamKey, stripAccents, vigenereEncrypt, vigenereDecrypt, xorEncrypt, xorDecrypt } from '@/lib/cipherEngine';
 
 describe('calculateShift', () => {
   it('A → shift 1 (1-indexed)', () => {
@@ -181,5 +181,58 @@ describe('generateStreamKey', () => {
     const key = generateStreamKey('A', 1);
     expect(key).toContain('CIPHER');
     expect(key).toContain('SYNC');
+  });
+});
+
+describe('Vigenère', () => {
+  it('round-trip basique', () => {
+    const key = 'SECRET';
+    const plain = 'bonjour monde';
+    expect(vigenereDecrypt(vigenereEncrypt(plain, key), key)).toBe(plain);
+  });
+
+  it('préserve la casse', () => {
+    const result = vigenereEncrypt('Hello', 'KEY');
+    expect(result[0]).toBe(result[0].toUpperCase());
+    expect(result[1]).toBe(result[1].toLowerCase());
+  });
+
+  it('clé unique → même résultat que César pour une lettre', () => {
+    const r = vigenereEncrypt('a', 'A');
+    expect(r).toBe('a');
+  });
+
+  it('chiffres et ponctuation préservés', () => {
+    expect(vigenereDecrypt(vigenereEncrypt('a1! b2?', 'KEY'), 'KEY')).toBe('a1! b2?');
+  });
+});
+
+describe('XOR', () => {
+  it('round-trip basique', () => {
+    const key = 'ma-cle-secrete';
+    const plain = 'bonjour monde';
+    const cipher = xorEncrypt(plain, key);
+    expect(cipher.startsWith('XOR:')).toBe(true);
+    expect(xorDecrypt(cipher, key)).toBe(plain);
+  });
+
+  it('hex valide en sortie', () => {
+    const cipher = xorEncrypt('test', 'key');
+    const hex = cipher.slice(4);
+    expect(hex).toMatch(/^[0-9a-f]+$/);
+  });
+
+  it('erreur clé vide', () => {
+    expect(() => xorEncrypt('a', '')).toThrow('clé vide');
+    expect(() => xorDecrypt('XOR:aa', '')).toThrow('clé vide');
+  });
+
+  it('texte vide', () => {
+    expect(xorDecrypt(xorEncrypt('', 'k'), 'k')).toBe('');
+  });
+
+  it('caractères spéciaux round-trip', () => {
+    const text = 'émojis 🎉 et accents àèìòù';
+    expect(xorDecrypt(xorEncrypt(text, 'clé123'), 'clé123')).toBe(text);
   });
 });

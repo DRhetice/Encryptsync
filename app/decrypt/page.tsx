@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Lock, ClipboardPaste, Key, Eye, EyeOff, SlidersHorizontal, LockOpen, Type, Download, Copy, ShieldCheck, Vault, ChevronDown, ChevronUp } from 'lucide-react';
 import SecurityBar from '@/components/SecurityBar';
 import { useToast } from '@/components/Toast';
-import { calculateShift, decrypt, decryptStandard, decryptHybrid } from '@/lib/cipherEngine';
+import { calculateShift, decrypt, decryptStandard, decryptHybrid, vigenereDecrypt, xorDecrypt } from '@/lib/cipherEngine';
 import { decryptAes } from '@/lib/aesEngine';
 import { copyToClipboard } from '@/lib/exportKey';
 import { getActiveKey, getActiveLetter, getActiveVaultId, setActiveKey, setActiveLetter, setActiveVaultId, VaultItem } from '@/lib/storage';
@@ -16,6 +16,8 @@ const PROTOCOL_OPTIONS = [
   'César Dynamique (Ponctuation)',
   'César Standard',
   'Mode Hybride',
+  'Vigenère',
+  'XOR',
   'AES-256-GCM',
 ];
 
@@ -23,6 +25,8 @@ async function applyDecrypt(ciphertext: string, shift: number, protocol: string,
   if (protocol === 'AES-256-GCM') return decryptAes(ciphertext, key);
   if (protocol === 'César Standard') return decryptStandard(ciphertext, shift);
   if (protocol === 'Mode Hybride') return decryptHybrid(ciphertext, shift);
+  if (protocol === 'Vigenère') return vigenereDecrypt(ciphertext, key);
+  if (protocol === 'XOR') return xorDecrypt(ciphertext, key);
   return decrypt(ciphertext, shift);
 }
 

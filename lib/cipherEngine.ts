@@ -185,3 +185,96 @@ export function generateStreamKey(offsetLetter: string, shift: number): string {
   const num = String(shift).padStart(2, '0');
   return `CIPHER-${offsetLetter.toUpperCase()}${num}-SYNC-${String(shift * 3 + 7).padStart(3, '0')}`;
 }
+
+// ═══════════════════════════════════════════════════════════════
+// Vigenère — chiffre/déchiffre avec une clé mot
+// ═══════════════════════════════════════════════════════════════
+
+function vigenereKeyStream(key: string): number[] {
+  const clean = stripAccents(key.toLowerCase()).replace(/[^a-z]/g, '');
+  if (!clean.length) return [0];
+  return clean.split('').map(ch => ALPHABET.indexOf(ch));
+}
+
+export function vigenereEncrypt(plaintext: string, key: string): string {
+  const stream = vigenereKeyStream(key);
+  let ki = 0;
+  let result = '';
+  for (const ch of plaintext) {
+    const shifted = shiftChar(ch, stream[ki % stream.length]);
+    if (shifted !== null) {
+      result += shifted;
+      ki++;
+    } else {
+      result += ch;
+    }
+  }
+  return result;
+}
+
+export function vigenereDecrypt(ciphertext: string, key: string): string {
+  const stream = vigenereKeyStream(key);
+  let ki = 0;
+  let result = '';
+  for (const ch of ciphertext) {
+    const unshifted = shiftChar(ch, -stream[ki % stream.length]);
+    if (unshifted !== null) {
+      result += unshifted;
+      ki++;
+    } else {
+      result += ch;
+    }
+  }
+  return result;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// XOR — chiffre/déchiffre avec une clé (hex en sortie)
+// ═══════════════════════════════════════════════════════════════
+
+function xorBytes(data: Uint8Array, key: Uint8Array): Uint8Array {
+  const out = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i++) {
+    out[i] = data[i] ^ key[i % key.length];
+  }
+  return out;
+}
+
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function fromHex(hex: string): Uint8Array {
+  const clean = hex.replace(/\s/g, '');
+  if (clean.length % 2 !== 0) throw new Error('XOR: hex invalide (longueur impaire)');
+  const bytes = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    const byte = parseInt(clean.substring(i * 2, i * 2 + 2), 16);
+    if (isNaN(byte)) throw new Error('XOR: caractères hex invalides');
+    bytes[i] = byte;
+  }
+  return bytes;
+}
+
+function textToBytes(text: string): Uint8Array {
+  return new TextEncoder().encode(text);
+}
+
+function bytesToText(bytes: Uint8Array): string {
+  return new TextDecoder().decode(bytes);
+}
+
+export function xorEncrypt(plaintext: string, key: string): string {
+  const keyBytes = textToBytes(key);
+  if (keyBytes.length === 0) throw new Error('XOR: clé vide');
+  const data = textToBytes(plaintext);
+  return 'XOR:' + toHex(xorBytes(data, keyBytes));
+}
+
+export function xorDecrypt(ciphertext: string, key: string): string {
+  const keyBytes = textToBytes(key);
+  if (keyBytes.length === 0) throw new Error('XOR: clé vide');
+  const hex = ciphertext.startsWith('XOR:') ? ciphertext.slice(4) : ciphertext;
+  const data = fromHex(hex);
+  return bytesToText(xorBytes(data, keyBytes));
+}

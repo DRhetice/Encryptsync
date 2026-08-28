@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { KeyRound, PenLine, Lock, ArrowRightFromLine, Copy, Info, SlidersHorizontal, Vault } from 'lucide-react';
 import SecurityBar from '@/components/SecurityBar';
 import { useToast } from '@/components/Toast';
-import { calculateShift, encrypt, encryptStandard, encryptHybrid } from '@/lib/cipherEngine';
+import { calculateShift, encrypt, encryptStandard, encryptHybrid, vigenereEncrypt, xorEncrypt } from '@/lib/cipherEngine';
 import { encryptAes } from '@/lib/aesEngine';
 import { copyToClipboard } from '@/lib/exportKey';
 import { getActiveKey, getActiveLetter, getActiveVaultId } from '@/lib/storage';
@@ -16,6 +16,8 @@ const PROTOCOL_OPTIONS = [
   'César Dynamique (Ponctuation)',
   'César Standard',
   'Mode Hybride',
+  'Vigenère',
+  'XOR',
   'AES-256-GCM',
 ];
 
@@ -23,6 +25,8 @@ async function applyEncrypt(plaintext: string, shift: number, protocol: string, 
   if (protocol === 'AES-256-GCM') return encryptAes(plaintext, key);
   if (protocol === 'César Standard') return encryptStandard(plaintext, shift);
   if (protocol === 'Mode Hybride') return encryptHybrid(plaintext, shift);
+  if (protocol === 'Vigenère') return vigenereEncrypt(plaintext, key);
+  if (protocol === 'XOR') return xorEncrypt(plaintext, key);
   return encrypt(plaintext, shift);
 }
 
