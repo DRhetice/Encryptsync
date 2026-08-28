@@ -19,10 +19,7 @@ export default function HistoryPanel() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setEntries(getHistory());
-    const interval = setInterval(() => {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setEntries(getHistory());
-    }, 30000);
+    const interval = setInterval(() => setEntries(getHistory()), 30000);
     return () => clearInterval(interval);
   }, []);
 

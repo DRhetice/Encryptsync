@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { KeyRound, Lock, LockOpen, FolderKey, BookOpen } from 'lucide-react';
+import { KeyRound, Lock, LockOpen, FolderKey, BookOpen, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTheme } from '@/components/ThemeContext';
 
@@ -17,6 +17,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/encrypt', label: 'Encrypt',   Icon: Lock      },
   { href: '/decrypt', label: 'Decrypt',   Icon: LockOpen  },
   { href: '/vault',   label: 'Vault',     Icon: FolderKey },
+  { href: '/share',   label: 'P2P',       Icon: Users     },
   { href: '/demo',    label: 'Demo',      Icon: BookOpen  },
 ];
 
