@@ -1,6 +1,6 @@
 # 🧠 Mémoire Projet — CRYPTOSYNC
 
-**Dernière mise à jour :** 2026-08-26 (audit + corrections)
+**Dernière mise à jour :** 2026-08-26 (v0.3.0)
 **Statut :** 🟢 En cours
 
 ---
@@ -20,7 +20,7 @@
 
 ## 🎯 Objectif de la session en cours
 
-Audit complet du code : correction des erreurs trouvées (tests Toast obsolètes, SecurityBar figée/dépassant 100, paste sans try/catch, lint, storage non protégé, sw.js fragile). Améliorations proposées listées en journal.
+v0.3.0 livrée : thème clair, historique messages, multi-algorithmes (Vigenère + XOR), partage P2P WebRTC. Démo mise à jour.
 
 ---
 
@@ -86,12 +86,32 @@ Voir `ROADMAP.md` pour la liste complète des idées priorisées (AES-256 réel,
 
 ## 📅 Journal des sessions
 
-### 🗓️ 2026-08-26 — Bouton install PWA (demo + vault)
+### 🗓️ 2026-08-26 — v0.3.0 : thème clair, historique, multi-algo, P2P, démo
 
 **Fichiers touchés :**
-- `components/InstallButton.tsx` → créé : composant réutilisable (détection `beforeinstallprompt`, badge "Installée" si standalone)
-- `app/demo/page.tsx` → bouton dans le header
-- `app/vault/page.tsx` → bouton à côté du "Ajouter un style"
+- `components/ThemeContext.tsx` → créé : contexte thème dark/light, toggle, persistance localStorage
+- `app/globals.css` → variables CSS thème (dark + light), classes utilitaires `.t-*`
+- `components/TopAppBar.tsx` + `BottomNavBar.tsx` → bouton toggle thème + icône Users (route /share)
+- `app/layout.tsx` → ThemeProvider enveloppant l'app
+- `lib/historyStore.ts` → créé : CRUD sessionStorage, max 50 entrées, auto-clear session
+- `components/HistoryPanel.tsx` → créé : panneau historique collapsible dans encrypt/decrypt
+- `app/encrypt/page.tsx` + `app/decrypt/page.tsx` → enregistrement historique + panneau + protocoles Vigenère/XOR
+- `lib/cipherEngine.ts` → ajout `vigenereEncrypt`/`vigenereDecrypt` (clé mot, alphabétique) + `xorEncrypt`/`xorDecrypt` (hex output)
+- `lib/p2p.ts` → créé : WebRTC data channel, createOffer/createAnswer/acceptAnswer, signalFromString
+- `components/P2PShare.tsx` → créé : UI complète (créer salon / rejoindre, QR code, chat temps réel)
+- `app/share/page.tsx` → créé : page dédiée /share
+- `components/InstallButton.tsx` → composant install PWA
+- `app/demo/page.tsx` → ajout sections Thème, Multi-algo, Historique, P2P
+- `components/VaultCard.tsx` + `KeySelector.tsx` + `SecurityBar.tsx` + `Toast.tsx` + `InstallPrompt.tsx` → couleurs thème CSS variables
+- `__tests__/cipherEngine.test.ts` → tests Vigenère (4) + XOR (5)
+- `__tests__/historyStore.test.ts` → créé : 5 tests CRUD
+- `package.json` → version bump
+
+**État réel après action :**
+- ESLint : 0 erreur / 0 warning
+- Jest : 120/120 tests passent
+- tsc --noEmit : OK
+- npm run build : OK (7 routes statiques dont /share)
 
 ### 🗓️ 2026-08-26 — Page démo interactive + navigation /demo
 

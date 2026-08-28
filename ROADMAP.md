@@ -8,16 +8,16 @@
 |------|----------------|------------|
 | ~~**Algorithme AES-256 réel** (WebCrypto API)~~ ✅ **Livré v0.2.0** — AES-256-GCM + PBKDF2 (`lib/aesEngine.ts`) | Crédibilité technique, rend le chiffrement vraiment sécurisé | ★★☆ |
 | **Import/Export de vault (JSON chiffré)** | Sauvegarde & portabilité des clés entre appareils | ★☆☆ |
-| **Thème clair** | Accessibilité, audience plus large | ★☆☆ |
-| **Historique des messages** (sessionStorage) | UX, productivité | ★★☆ |
+| ~~**Thème clair**~~ ✅ **Livré v0.3.0** — CSS variables + ThemeContext + toggle + persistance localStorage | Accessibilité, audience plus large | ★☆☆ |
+| ~~**Historique des messages** (sessionStorage)~~ ✅ **Livré v0.3.0** — Panneau dans encrypt/decrypt, max 50 entrées, auto-clear session | UX, productivité | ★★☆ |
 | **Raccourcis clavier** (Ctrl+E, Ctrl+D) | Power users, différenciation | ★☆☆ |
 
 ### Priorité 2 — Impact élevé / Difficulté moyenne
 
 | Idée | Valeur business | Difficulté |
 |------|----------------|------------|
-| **Multi-algorithmes** (Vigenère, XOR, AES) | Polyvalence, attire développeurs | ★★★ |
-| **Partage sécurisé P2P** (WebRTC + clé éphémère) | Feature unique, viral | ★★★ |
+| ~~**Multi-algorithmes** (Vigenère, XOR, AES)~~ ✅ **Livré v0.3.0** — Vigenère (clé mot) + XOR (hex) ajoutés à cipherEngine | Polyvalence, attire développeurs | ★★★ |
+| ~~**Partage sécurisé P2P** (WebRTC + clé éphémère)~~ ✅ **Livré v0.3.0** — Data channel, QR/signal copié, chat temps réel (`/share`) | Feature unique, viral | ★★★ |
 | **Mode groupe / équipe** (vault partagé via lien) | Use case B2B, rétention | ★★★ |
 | **Scanner QR pour import de clé** (caméra) | Mobile UX fluide | ★★☆ |
 | **Authentification biométrique** (WebAuthn) | Sécurité renforcée, confiance utilisateur | ★★★ |

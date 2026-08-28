@@ -39,6 +39,8 @@ Quatre protocoles disponibles dans le sélecteur :
 | **César Dynamique** (défaut historique) | Le décalage pivote à chaque point (`.`) du message |
 | **César Standard** | Décalage fixe sur tout le message |
 | **Mode Hybride** | Pivot sur toute ponctuation `. , ! ? ; : - /` (expérimental) |
+| **Vigenère** ✨ v0.3.0 | Chiffrement polyalphabétique — chaque lettre de la clé mot détermine le décalage de la lettre correspondante du plaintext |
+| **XOR** ✨ v0.3.0 | Chiffrement bit-à-bit XOR avec clé répétée — sortie en hexadécimal préfixée `XOR:` |
 | **AES-256-GCM** ✨ v0.2.0 | Chiffrement fort réel via WebCrypto : PBKDF2-SHA256 (210 000 itérations) + AES-GCM 256 bits, IV aléatoire par message. Sortie au format `CS1:<salt>:<iv>:<ciphertext>` en base64 |
 
 ### Couverture des caractères (v0.2.0)
