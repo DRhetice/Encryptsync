@@ -5,6 +5,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Plus, PlusCircle, QrCode, Activity, X } from 'lucide-react';
 import VaultCard from '@/components/VaultCard';
 import SecurityBar from '@/components/SecurityBar';
+import InstallButton from '@/components/InstallButton';
 import { useToast } from '@/components/Toast';
 import { VaultIcon, VAULT_ICON_OPTIONS } from '@/lib/vaultIcons';
 import { VaultItem, setActiveLetter, setActiveKey, getActiveVaultId, setActiveVaultId, clearActiveVaultId } from '@/lib/storage';
@@ -100,18 +101,21 @@ export default function VaultPage() {
             {vaults.length} configuration{vaults.length !== 1 ? 's' : ''} sauvegardée{vaults.length !== 1 ? 's' : ''}
           </p>
         </div>
-        <button
-          onClick={() => setShowModal(true)}
-          className="btn-shimmer flex items-center gap-2 px-5 py-3 rounded-[0.5rem] font-semibold text-sm self-start sm:self-auto whitespace-nowrap"
-          style={{
-            background: 'linear-gradient(135deg, #00f2ff, #44f6a3)',
-            color: '#00363a',
-            fontFamily: 'Space Grotesk, sans-serif',
-          }}
-        >
-          <Plus size={18} />
-          AJOUTER UN STYLE
-        </button>
+        <div className="flex items-center gap-3 self-start sm:self-auto flex-wrap">
+          <InstallButton />
+          <button
+            onClick={() => setShowModal(true)}
+            className="btn-shimmer flex items-center gap-2 px-5 py-3 rounded-[0.5rem] font-semibold text-sm whitespace-nowrap"
+            style={{
+              background: 'linear-gradient(135deg, #00f2ff, #44f6a3)',
+              color: '#00363a',
+              fontFamily: 'Space Grotesk, sans-serif',
+            }}
+          >
+            <Plus size={18} />
+            AJOUTER UN STYLE
+          </button>
+        </div>
       </div>
 
       {/* Bento grid */}

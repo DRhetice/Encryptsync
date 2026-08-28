@@ -11,6 +11,7 @@ import {
 } from '@/lib/cipherEngine';
 import { copyToClipboard } from '@/lib/exportKey';
 import { useToast } from '@/components/Toast';
+import InstallButton from '@/components/InstallButton';
 
 // ─── Outils ────────────────────────────────────────────────────────
 
@@ -779,6 +780,9 @@ export default function DemoPage() {
         <p style={{ color: '#849495', fontFamily: 'Manrope, sans-serif', fontSize: 14 }}>
           Découvrez le fonctionnement interne de CRYPTOSYNC — du chiffrement César au AES-256-GCM.
         </p>
+        <div className="mt-3">
+          <InstallButton />
+        </div>
       </div>
 
       {/* Sélecteur d'audience */}
