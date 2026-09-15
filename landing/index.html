@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRYPTOSYNC — Chiffrement local, partage P2P, zéro serveur</title>
+  <meta name="description" content="CRYPTOSYNC est une application de chiffrement de messages 100% locale. Multi-algorithmes, partage P2P, aucune donnée envoyée. Open source.">
+  <meta property="og:title" content="CRYPTOSYNC — Chiffrement local, partage P2P">
+  <meta property="og:description" content="Protégez vos messages sans jamais confier vos données à un tiers. AES-256-GCM, Vigenère, XOR, P2P WebRTC.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cryptosync.app">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #05070a;
+      --panel: #111417;
+      --panel-border: rgba(255,255,255,0.06);
+      --text: #e1e2e7;
+      --text-secondary: #b9cacb;
+      --text-muted: #849495;
+      --cyan: #00f2ff;
+      --green: #44f6a3;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 16px 0;
+      background: rgba(5,7,10,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--panel-border);
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; color: var(--cyan); letter-spacing: -0.04em; text-decoration: none; }
+    .nav-links { display: flex; gap: 32px; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta { background: rgba(0,242,255,0.1); border: 1px solid rgba(0,242,255,0.25); color: var(--cyan); padding: 8px 20px; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none; transition: all 0.2s; }
+    .nav-cta:hover { background: rgba(0,242,255,0.2); }
+
+    /* HERO */
+    .hero {
+      padding: 160px 0 100px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 20px;
+      background: rgba(0,242,255,0.06); border: 1px solid rgba(0,242,255,0.15);
+      color: var(--cyan); font-size: 11px; font-weight: 600; margin-bottom: 24px;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 700; letter-spacing: -0.04em;
+      line-height: 1.1; margin-bottom: 20px;
+    }
+    .hero h1 span { color: var(--cyan); }
+    .hero p { font-size: 18px; color: var(--text-secondary); max-width: 600px; margin: 0 auto 32px; line-height: 1.6; }
+    .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary { background: linear-gradient(135deg, rgba(0,242,255,0.15), rgba(68,246,163,0.1)); border: 1px solid rgba(0,242,255,0.3); color: var(--cyan); padding: 14px 32px; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; transition: all 0.2s; }
+    .btn-primary:hover { background: linear-gradient(135deg, rgba(0,242,255,0.25), rgba(68,246,163,0.15)); box-shadow: 0 0 30px rgba(0,242,255,0.2); }
+    .btn-secondary { border: 1px solid var(--panel-border); color: var(--text-muted); padding: 14px 32px; border-radius: 8px; font-size: 15px; font-weight: 500; text-decoration: none; transition: all 0.2s; }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.15); color: var(--text); }
+
+    /* STATS */
+    .stats { display: flex; justify-content: center; gap: 48px; padding: 48px 0; border-top: 1px solid var(--panel-border); border-bottom: 1px solid var(--panel-border); margin-bottom: 80px; }
+    .stat-item { text-align: center; }
+    .stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: var(--cyan); }
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* FEATURES */
+    .features { padding: 80px 0; }
+    .section-title { font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; text-align: center; margin-bottom: 12px; letter-spacing: -0.03em; }
+    .section-subtitle { text-align: center; color: var(--text-muted); font-size: 15px; margin-bottom: 48px; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .feature-card {
+      padding: 28px; border-radius: 12px;
+      background: var(--panel); border: 1px solid var(--panel-border);
+      transition: all 0.2s;
+    }
+    .feature-card:hover { border-color: rgba(0,242,255,0.15); }
+    .feature-icon { font-size: 28px; margin-bottom: 16px; }
+    .feature-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .feature-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+    /* COMPARISON */
+    .comparison { padding: 80px 0; }
+    .comparison-table { width: 100%; border-collapse: collapse; margin-top: 40px; }
+    .comparison-table th, .comparison-table td { padding: 14px 16px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--panel-border); }
+    .comparison-table th { color: var(--text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .comparison-table td:first-child { font-weight: 500; }
+    .comparison-table .yes { color: var(--green); }
+    .comparison-table .no { color: #ff6b6b; }
+    .comparison-table .partial { color: #fbbf24; }
+
+    /* CTA */
+    .cta {
+      padding: 80px 0; text-align: center;
+    }
+    .cta-box {
+      padding: 60px 40px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(0,242,255,0.06), rgba(68,246,163,0.04));
+      border: 1px solid rgba(0,242,255,0.12);
+    }
+    .cta-box h2 { font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; margin-bottom: 12px; }
+    .cta-box p { color: var(--text-secondary); font-size: 15px; margin-bottom: 32px; }
+
+    /* FOOTER */
+    footer { padding: 40px 0; border-top: 1px solid var(--panel-border); text-align: center; color: var(--text-muted); font-size: 12px; }
+    footer a { color: var(--text-secondary); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .stats { flex-direction: column; gap: 24px; }
+      .hero { padding: 120px 0 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a href="#" class="nav-logo">CRYPTOSYNC</a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#compare">Comparaison</a>
+      <a href="https://github.com/DRhetice/Encryptsync" target="_blank">GitHub</a>
+    </div>
+    <a href="https://github.com/DRhetice/Encryptsync" class="nav-cta" target="_blank">Ouvrir l'app</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">🔒 Open Source · 100% Local</div>
+    <h1>Chiffrez vos messages.<br/><span>Zéro serveur.</span></h1>
+    <p>CRYPTOSYNC est une application de chiffrement qui ne stocke jamais vos données sur un serveur. Multi-algorithmes, partage P2P, fonctionne hors-ligne.</p>
+    <div class="hero-btns">
+      <a href="https://github.com/DRhetice/Encryptsync" class="btn-primary" target="_blank">Commencer maintenant</a>
+      <a href="#features" class="btn-secondary">Découvrir les features</a>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="stats">
+    <div class="stat-item">
+      <div class="stat-value">6</div>
+      <div class="stat-label">Algorithmes</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">0</div>
+      <div class="stat-label">Serveurs utilisés</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">120+</div>
+      <div class="stat-label">Tests automatisés</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">100%</div>
+      <div class="stat-label">Open source</div>
+    </div>
+  </div>
+</div>
+
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-title">Tout ce dont vous avez besoin</div>
+    <div class="section-subtitle">Chiffrement fort, partage direct, zéro compromis.</div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔐</div>
+        <h3>AES-256-GCM réel</h3>
+        <p>Pas un César déguisé. WebCrypto API native avec PBKDF2 (210k itérations), IV aléatoire, authentification intégrée.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔄</div>
+        <h3>6 algorithmes</h3>
+        <p>César Dynamique, Standard, Hybride, Vigenère, XOR, AES-256-GCM. Du pédagogique au cryptographique.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🤝</div>
+        <h3>Partage P2P</h3>
+        <p>WebRTC Data Channel — échangez des messages directement entre appareils via QR code. Aucun serveur.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>PWA + Offline</h3>
+        <p>Installable sur mobile et desktop. Fonctionne entièrement hors-ligne après installation.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌗</div>
+        <h3>Thème adaptatif</h3>
+        <p>Clair ou sombre, le thème s'adapte à votre préférence et est sauvegardé automatiquement.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💾</div>
+        <h3>Vaults persistants</h3>
+        <p>Sauvegardez vos clés en IndexedDB. Migration automatique. Les vaults survivent aux fermetures de navigateur.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="comparison" id="compare">
+  <div class="container">
+    <div class="section-title">Pourquoi pas les autres ?</div>
+    <div class="section-subtitle">Comparaison avec les solutions existantes.</div>
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Fonctionnalité</th>
+          <th>CRYPTOSYNC</th>
+          <th>ProtonMail</th>
+          <th>Signal</th>
+          <th>Telegram</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>100% local</td>
+          <td class="yes">✅ Aucun serveur</td>
+          <td class="no">❌ Serveurs Proton</td>
+          <td class="no">❌ SERVE protocol</td>
+          <td class="no">❌ Clés serveur</td>
+        </tr>
+        <tr>
+          <td>Multi-algorithmes</td>
+          <td class="yes">✅ 6 algorithmes</td>
+          <td class="no">❌ PGP uniquement</td>
+          <td class="no">❌ Double Ratchet</td>
+          <td class="no">❌ MTProto</td>
+        </tr>
+        <tr>
+          <td>P2P natif</td>
+          <td class="yes">✅ WebRTC</td>
+          <td class="no">❌</td>
+          <td class="partial">⚠️ Via serveur</td>
+          <td class="no">❌</td>
+        </tr>
+        <tr>
+          <td>Offline</td>
+          <td class="yes">✅ PWA</td>
+          <td class="no">❌</td>
+          <td class="no">❌</td>
+          <td class="no">❌</td>
+        </tr>
+        <tr>
+          <td>Sans inscription</td>
+          <td class="yes">✅ Zéro compte</td>
+          <td class="no">❌ Email requis</td>
+          <td class="no">❌ Téléphone</td>
+          <td class="no">❌ Téléphone</td>
+        </tr>
+        <tr>
+          <td>Open source</td>
+          <td class="yes">✅ MIT</td>
+          <td class="yes">✅</td>
+          <td class="partial">⚠️ Partiel</td>
+          <td class="no">❌</td>
+        </tr>
+        <tr>
+          <td>Gratuit</td>
+          <td class="yes">✅</td>
+          <td class="partial">⚠️ Freemium</td>
+          <td class="yes">✅</td>
+          <td class="yes">✅</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container">
+    <div class="cta-box">
+      <h2>Prêt à chiffrer ?</h2>
+      <p>Open source, gratuit, zéro inscription. Commencez en 30 secondes.</p>
+      <a href="https://github.com/DRhetice/Encryptsync" class="btn-primary" target="_blank">Voir sur GitHub →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>© 2026 CRYPTOSYNC · <a href="https://github.com/DRhetice/Encryptsync" target="_blank">GitHub</a> · <a href="https://github.com/DRhetice/Encryptsync/blob/main/LICENSE" target="_blank">MIT License</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

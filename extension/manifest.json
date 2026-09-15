@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "CRYPTOSYNC — Encrypt",
+  "description": "Chiffrez/déchiffrez des messages directement depuis votre navigateur. 100% local, aucun serveur.",
+  "version": "1.0.0",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CRYPTOSYNC — Chiffrer / Déchiffrer",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "permissions": ["activeTab", "clipboardWrite"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ],
+  "commands": {
+    "encrypt-selection": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+E",
+        "mac": "Command+Shift+E"
+      },
+      "description": "Chiffrer la sélection"
+    },
+    "decrypt-selection": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+D",
+        "mac": "Command+Shift+D"
+      },
+      "description": "Déchiffrer la sélection"
+    }
+  }
+}

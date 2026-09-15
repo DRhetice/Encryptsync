@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=360">
+  <title>CRYPTOSYNC</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00f2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>CRYPTOSYNC</span>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="encrypt">Chiffrer</button>
+      <button class="tab" data-tab="decrypt">Déchiffrer</button>
+    </div>
+
+    <div class="form">
+      <label class="label">Protocole</label>
+      <select id="protocol" class="select">
+        <option value="cesar-dynamic">César Dynamique</option>
+        <option value="cesar-standard">César Standard</option>
+        <option value="vigenere">Vigenère</option>
+        <option value="xor">XOR</option>
+        <option value="aes" selected>AES-256-GCM</option>
+      </select>
+
+      <label class="label">Clé</label>
+      <input id="key" type="text" class="input" placeholder="Votre clé secrète..." autocomplete="off">
+
+      <label class="label">Texte</label>
+      <textarea id="input" class="textarea" rows="4" placeholder="Collez ou tapez votre texte..."></textarea>
+
+      <button id="action-btn" class="btn primary">Chiffrer</button>
+
+      <div id="output-section" class="output-section hidden">
+        <label class="label">Résultat</label>
+        <div class="output-wrap">
+          <textarea id="output" class="textarea output" rows="3" readonly></textarea>
+          <button id="copy-btn" class="btn-copy" title="Copier">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="error" class="error hidden"></div>
+    </div>
+
+    <footer class="footer">
+      <span>100% local — aucune donnée envoyée</span>
+    </footer>
+  </div>
+  <script src="cipher.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
