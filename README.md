@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Encryptsync (CRYPTOSYNC)
 
-## Getting Started
+Application web de chiffrement de texte **100 % locale** : tout se passe dans le navigateur (WebCrypto, `localStorage`, `sessionStorage`, `IndexedDB`). Aucun compte, aucun backend, aucune donnée envoyée à un serveur.
 
-First, run the development server:
+> Version applicative : `0.3.0` (nom de paquet npm : `cryptosync`).
+> Interface en français, installable en PWA.
+
+## Fonctionnalités
+
+| Page | Rôle |
+|------|------|
+| `/` | Générateur de clé : choisit une lettre (A–Z → décalage 1–26), affiche la Stream Key, le Style Code et une barre d'entropie ; copie/partage via Web Share API |
+| `/encrypt` | Chiffrement : César Dynamique (défaut), César Standard, César Hybride, Vigenère, XOR, AES-256-GCM |
+| `/decrypt` | Déchiffrement des mêmes protocoles (protocole choisi dans le sélecteur ; `XOR:` toléré en option pour XOR, `CS1:` requis en AES-256-GCM) |
+| `/vault` | Coffre de clés : liste de vaults (nom, clé, lettre, icône) dans IndexedDB, migration unique depuis l'ancien `localStorage` |
+| `/share` | Partage P2P éphémère par WebRTC (DataChannel + signal offre/réponse transmis par QR/texte) |
+| `/demo` | Démonstration guidée des protocoles et du format AES |
+
+Autres éléments : thème clair/sombre persistant, historique de session (50 entrées max, `sessionStorage`), service worker + manifest pour l'installation PWA.
+
+## Algorithmes et niveaux de sécurité
+
+| Protocole | Usage | Niveau |
+|-----------|-------|--------|
+| **AES-256-GCM** (`lib/aesEngine.ts`) | Chiffrement de vrai texte sensible | **Sécurisé** (WebCrypto, PBKDF2-SHA-256 210 000 itérations, sel et IV aléatoires par message) |
+| César Dynamique / Standard / Hybride (`lib/cipherEngine.ts`) | Pédagogie, jeux, obfuscation | **Non sécurisé** — chiffrement par substitution, cassable par analyse de fréquence |
+| Vigenère (`lib/cipherEngine.ts`) | Pédagogie | **Non sécurisé** |
+| XOR avec clé répétée (`lib/cipherEngine.ts`) | Pédagogie / tests | **Non sécurisé** |
+
+Un chiffrement César, Vigenère ou XOR ne protège pas un secret réel : réserver ces modes à la démonstration. Pour un usage sérieux, utiliser AES-256-GCM avec une phrase secrète longue.
+
+## Crypto-agilité
+
+Le format de message et les paramètres cryptographiques sont centralisés pour permettre une évolution sans casser l'existant.
+
+- **Version de format** : préfixe `CS1` (`FORMAT_PREFIX` dans `lib/aesEngine.ts`). Un message AES a la forme `CS1:<sel base64>:<IV base64>:<chiffré base64>` (sel 16 octets, IV 12 octets, tag GCM inclus par WebCrypto).
+- **Dérivation de clé** : PBKDF2-HMAC-SHA-256, 210 000 itérations (`ITERATIONS`), clé AES-256.
+- **Algorithme** : AES-256-GCM, sel et IV neufs à chaque chiffrement (pas de réutilisation de nonce).
+- **Détection** : le déchiffrement AES exige exactement 4 segments et le préfixe `CS1` ; tout autre format lève `AesDecryptError`.
+- **Changement de phrase secrète** : il n'existe pas encore de re-chiffrement en place. Procédure manuelle : déchiffrer avec l'ancienne phrase (`/decrypt`, mode AES-256-GCM), puis rechiffrer le texte clair avec la nouvelle (`/encrypt`). Le nouveau message porte un sel/IV neufs.
+- **Changement de clé de vault** : la clé est un couple lettre + Stream Key ; changer de lettre sur `/` génère une nouvelle clé sans effacer les vaults existants (chaque vault garde sa propre clé).
+- **Ajout d'un futur format `CS2`** : conserver le chemin de lecture `CS1`, introduire un nouveau préfixe et un nouveau module plutôt que de modifier `CS1` ; le déchiffrement doit router selon le préfixe.
+
+Détail complet et procédures : [`docs/CRYPTO-AGILITE.md`](docs/CRYPTO-AGILITE.md).
+
+## Modèle de sécurité et données locales
+
+- Traitement intégral côté client ; aucune requête vers un backend applicatif.
+- `localStorage` : clé active, lettre active, vault actif (et migration de l'ancienne liste de vaults).
+- `IndexedDB` (base `cryptosync`, magasin `vaults`) : vaults `{ id, name, key, offsetLetter, icon, createdAt }`. **Les clés de vault sont stockées en clair dans le navigateur** : cet espace n'est pas un coffre chiffré, il ne protège pas contre un accès à l'appareil ou au profil navigateur.
+- `sessionStorage` : historique des 50 derniers chiffrements/déchiffrements (aperçus tronqués), effacé à la fin de la session.
+- `/share` : signalisation WebRTC copiée manuellement (QR/texte) ; un serveur STUN public (`stun.l.google.com:19302`) est utilisé pour découvrir l'adresse réseau, mais le contenu de la conversation ne transite pas par ce serveur.
+- Aucun secret, token ou clé d'API n'est présent dans le dépôt.
+
+## Démarrage
+
+Prérequis : Node.js 20+ (image Docker : `node:20-alpine`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev      # http://localhost:3000
+npm test         # Jest (jsdom)
+npm run lint     # ESLint
+npm run build    # build Next.js
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Build conteneurisé : `docker build -t encryptsync .` (Dockerfile multi-étapes, utilisateur `nextjs` non root).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/            routes Next.js (page, encrypt, decrypt, vault, share, demo)
+components/     UI (KeySelector, SecurityBar, VaultCard, P2PShare, Toast…)
+lib/            logique pure : aesEngine, cipherEngine, storage, vaultStore, historyStore, p2p, exportKey
+__tests__/      tests Jest (moteurs, vault, historique, stockage, composants)
+docs/           TESTING.md (cas d'usage), CRYPTO-AGILITE.md, VIDEO_SCRIPT.md
+public/         manifest, service worker, icônes
+scripts/        génération d'icônes
+```
 
-## Learn More
+## Tests
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm test
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+La suite couvre les moteurs de chiffrement (`aesEngine`, `cipherEngine`), le stockage et le coffre (`storage`, `vaultStore`, `historyStore`), l'export de clé et plusieurs composants. Voir aussi `docs/TESTING.md` (13 cas d'usage).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Licence
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Aucune licence n'est encore déclarée dans ce dépôt.** En l'absence de fichier `LICENSE`, tous droits sont réservés par défaut : le code n'est pas réutilisable publiquement tant qu'une licence (MIT, Apache-2.0…) n'a pas été choisie et ajoutée.
