@@ -13,7 +13,7 @@
 |---|---|
 | **Acteur** | Utilisateur |
 | **Précondition** | Application ouverte sur `/` |
-| **Objectif** | Générer une clé字母 et un Style Code pour chiffrer/déchiffrer |
+| **Objectif** | Générer une clé (lettre A–Z) et un Style Code pour chiffrer/déchiffrer |
 | **Scénario nominal** | 1. L'utilisateur sélectionne une lettre (A–Z) via le sélecteur scrollable |
 | | 2. La Stream Key et le Style Code se mettent à jour instantanément |
 | | 3. La barre d'entropie reflète la robustesse |
@@ -43,10 +43,13 @@
 |---|---|
 | **Acteur** | Utilisateur |
 | **Objectif** | Utiliser le chiffrement fort |
-| **Scénario** | 1. Sélectionner "AES-256-GCM" dans le sélecteur de protocole |
-| | 2. Taper du texte |
-| | 3. Le résultat commence par `CS1:` (format salt:iv:ciphertext en base64) |
+| **Scénario** | 1. Sélectionner "AES-256-GCM" dans le sélecteur de protocole — la clé César pré-remplie (une lettre) est effacée |
+| | 2. Saisir une phrase secrète d'au moins 8 caractères (sensible à la casse, non transformée en majuscules) |
+| | 3. Taper du texte |
+| | 4. Le résultat commence par `CS1:` (format salt:iv:ciphertext en base64) |
 | **Résultat attendu** | Chaque exécution produit un résultat différent (IV aléatoire) |
+| **Cas d'erreur** | Phrase < 8 caractères ou vide → aucun chiffré produit, message « Phrase secrète trop courte » (bouton et saisie en direct) ; `encryptAes` lève `AesPassphraseError` |
+| **Compatibilité** | Le déchiffrement reste permissif : un jeton `CS1:` produit avant cette règle avec une phrase courte reste lisible |
 
 ### CU-04 : Chiffrer avec Vigenère
 

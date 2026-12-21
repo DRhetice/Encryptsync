@@ -5,7 +5,7 @@ import { KeyRound, PenLine, Lock, ArrowRightFromLine, Copy, Info, SlidersHorizon
 import SecurityBar from '@/components/SecurityBar';
 import { useToast } from '@/components/Toast';
 import { calculateShift, encrypt, encryptStandard, encryptHybrid, vigenereEncrypt, xorEncrypt } from '@/lib/cipherEngine';
-import { encryptAes } from '@/lib/aesEngine';
+import { encryptAes, MIN_PASSPHRASE_LENGTH } from '@/lib/aesEngine';
 import { copyToClipboard } from '@/lib/exportKey';
 import { getActiveKey, getActiveLetter, getActiveVaultId } from '@/lib/storage';
 import { loadVaults } from '@/lib/vaultStore';
@@ -38,6 +38,9 @@ export default function EncryptPage() {
   const [activeVaultName, setActiveVaultName] = useState<string | null>(null);
   const { showToast } = useToast();
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isAes = protocol === 'AES-256-GCM';
+  // La clé César (une lettre) n'est jamais utilisable comme phrase secrète AES
+  const aesPassphraseTooShort = isAes && keyInput.trim().length < MIN_PASSPHRASE_LENGTH;
 
   // Lecture post-hydratation volontaire : évite un mismatch SSR/localStorage
   useEffect(() => {
@@ -61,6 +64,8 @@ export default function EncryptPage() {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(async () => {
       if (!plaintext) { if (!cancelled) setCiphertext(''); return; }
+      // AES-256-GCM : pas de chiffrement en direct sans phrase secrète de longueur suffisante
+      if (aesPassphraseTooShort) { if (!cancelled) setCiphertext(''); return; }
       try {
         const shift = calculateShift(keyInput);
         const output = await applyEncrypt(plaintext, shift, protocol, keyInput);
@@ -70,11 +75,15 @@ export default function EncryptPage() {
       }
     }, 300);
     return () => { cancelled = true; if (debounceRef.current) clearTimeout(debounceRef.current); };
-  }, [plaintext, keyInput, protocol]);
+  }, [plaintext, keyInput, protocol, aesPassphraseTooShort]);
 
   async function handleEncryptNow() {
     if (!plaintext) { showToast('Aucun texte à chiffrer', 'error'); return; }
     if (!keyInput.trim()) { showToast('Clé manquante — saisissez votre clé', 'error'); return; }
+    if (aesPassphraseTooShort) {
+      showToast(`Phrase secrète trop courte — ${MIN_PASSPHRASE_LENGTH} caractères minimum pour AES`, 'error');
+      return;
+    }
     try {
       const shift = calculateShift(keyInput);
       const output = await applyEncrypt(plaintext, shift, protocol, keyInput);
@@ -151,8 +160,8 @@ export default function EncryptPage() {
             <input
               type="text"
               value={keyInput}
-              onChange={e => setKeyInput(e.target.value.toUpperCase())}
-              placeholder="Clé partagée (lettre ou mot)"
+              onChange={e => setKeyInput(isAes ? e.target.value : e.target.value.toUpperCase())}
+              placeholder={isAes ? 'Phrase secrète (8 caractères minimum, sensible à la casse)' : 'Clé partagée (lettre ou mot)'}
               className="w-full bg-transparent outline-none text-sm font-medium"
               style={{
                 fontFamily: 'monospace',
@@ -160,9 +169,15 @@ export default function EncryptPage() {
                 caretColor: '#00f2ff',
                 letterSpacing: '0.05em',
               }}
-              maxLength={32}
+              maxLength={isAes ? 128 : 32}
             />
-            {keyInput && (
+            {isAes ? (
+              <p className="text-[11px] mt-1" style={{ color: aesPassphraseTooShort ? '#f5a623' : 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}>
+                {aesPassphraseTooShort
+                  ? `Phrase secrète trop courte : ${keyInput.trim().length}/${MIN_PASSPHRASE_LENGTH} caractères minimum — la clé César d'une lettre n'est pas acceptée pour AES.`
+                  : 'Phrase secrète AES — sensible à la casse ; le destinataire doit saisir exactement la même phrase.'}
+              </p>
+            ) : keyInput && (
               <p className="text-[11px] mt-1" style={{ color: 'var(--text-muted)', fontFamily: 'Manrope, sans-serif' }}>
                 Décalage calculé : <span style={{ color: 'var(--cyan)' }}>{shift}</span>
               </p>
@@ -179,7 +194,12 @@ export default function EncryptPage() {
             </div>
             <select
               value={protocol}
-              onChange={e => setProtocol(e.target.value)}
+              onChange={e => {
+                const next = e.target.value;
+                setProtocol(next);
+                // La clé César pré-remplie (une lettre) ne doit pas être réutilisée comme phrase AES
+                if (next === 'AES-256-GCM' && keyInput.trim().length < MIN_PASSPHRASE_LENGTH) setKeyInput('');
+              }}
               className="w-full bg-transparent outline-none text-sm py-1"
               style={{ color: 'var(--text)', fontFamily: 'Manrope, sans-serif', cursor: 'pointer' }}
             >
