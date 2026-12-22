@@ -1,8 +1,16 @@
 const ITERATIONS = 210_000;
 const FORMAT_PREFIX = 'CS1';
 
+// Longueur minimale appliquée au CHIFFREMENT AES-256-GCM uniquement.
+// Le déchiffrement reste volontairement permissif : des jetons CS1 existants ont
+// pu être produits avant cette règle (phrase courte) et doivent rester lisibles.
+export const MIN_PASSPHRASE_LENGTH = 8;
+
 // Erreur métier levée quand le déchiffrement échoue (clé fausse, message corrompu, format invalide)
 export class AesDecryptError extends Error {}
+
+// Erreur levée quand la phrase secrète fournie au chiffrement est refusée (trop courte, vide)
+export class AesPassphraseError extends Error {}
 
 function getSubtle(): SubtleCrypto {
   if (typeof crypto === 'undefined' || !crypto.subtle) {
@@ -45,6 +53,11 @@ async function deriveAesKey(passphrase: string, salt: Uint8Array<ArrayBuffer>, u
 
 // Format de sortie : CS1:<salt b64>:<iv b64>:<ciphertext b64>
 export async function encryptAes(plaintext: string, passphrase: string): Promise<string> {
+  if (typeof passphrase !== 'string' || passphrase.length < MIN_PASSPHRASE_LENGTH) {
+    throw new AesPassphraseError(
+      `Phrase secrète trop courte pour AES-256-GCM — ${MIN_PASSPHRASE_LENGTH} caractères minimum`,
+    );
+  }
   const subtle = getSubtle();
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
