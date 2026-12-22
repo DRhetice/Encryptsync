@@ -88,4 +88,6 @@ La suite couvre les moteurs de chiffrement (`aesEngine`, `cipherEngine`), le sto
 
 ## Licence
 
-**Aucune licence n'est encore déclarée dans ce dépôt.** En l'absence de fichier `LICENSE`, tous droits sont réservés par défaut : le code n'est pas réutilisable publiquement tant qu'une licence (MIT, Apache-2.0…) n'a pas été choisie et ajoutée.
+[MIT](LICENSE) © 2026 Rhetice Darkshade (DRhetice).
+
+Vous êtes libre d'utiliser, copier, modifier, fusionner, publier, distribuer, sous-licencier et/ou vendre des copies du logiciel, à condition de conserver la mention de copyright et cette licence. Le logiciel est fourni « en l'état », sans garantie d'aucune sorte.
