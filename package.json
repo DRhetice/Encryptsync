@@ -1,7 +1,6 @@
 {
   "name": "cryptosync",
   "version": "0.3.0",
-  "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -36,5 +35,22 @@
     "tailwindcss": "^4",
     "ts-jest": "^29.4.9",
     "typescript": "^5"
-  }
+  },
+  "license": "MIT",
+  "description": "Encryptsync — chiffrement de texte 100 % local dans le navigateur (César dynamique, Vigenère, XOR, AES-256-GCM), PWA sans backend.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DRhetice/Encryptsync.git"
+  },
+  "homepage": "https://encryptsync.therhprojects.online",
+  "author": "Rhetice Darkshade (DRhetice)",
+  "keywords": [
+    "encryption",
+    "cryptography",
+    "aes-gcm",
+    "pwa",
+    "webrtc",
+    "local-first",
+    "nextjs"
+  ]
 }
