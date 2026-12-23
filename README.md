@@ -87,6 +87,14 @@ npm test
 
 La suite couvre les moteurs de chiffrement (`aesEngine`, `cipherEngine`), le stockage et le coffre (`storage`, `vaultStore`, `historyStore`), l'export de clé et plusieurs composants. Voir aussi `docs/TESTING.md` (13 cas d'usage).
 
+## Contribuer et signaler
+
+Les contributions sont bienvenues — voir [`CONTRIBUTING.md`](CONTRIBUTING.md). Pour une faille de sécurité, ne créez **pas** d'issue publique : suivez [`SECURITY.md`](SECURITY.md). La communauté adhère au [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+
+## Statut
+
+Projet en développement actif, pré-1.0. Licence [MIT](LICENSE) ; aucune garantie (voir la section Licence).
+
 ## Licence
 
 [MIT](LICENSE) © 2026 Rhetice Darkshade (DRhetice).
