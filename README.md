@@ -61,6 +61,7 @@ npm ci
 npm run dev      # http://localhost:3000
 npm test         # Jest (jsdom)
 npm run lint     # ESLint
+npm run typecheck  # tsc --noEmit
 npm run build    # build Next.js
 ```
 
