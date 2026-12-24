@@ -50,6 +50,7 @@ Détail complet et procédures : [`docs/CRYPTO-AGILITE.md`](docs/CRYPTO-AGILITE.
 - `IndexedDB` (base `cryptosync`, magasin `vaults`) : vaults `{ id, name, key, offsetLetter, icon, createdAt }`. **Les clés de vault sont stockées en clair dans le navigateur** : cet espace n'est pas un coffre chiffré, il ne protège pas contre un accès à l'appareil ou au profil navigateur.
 - `sessionStorage` : historique des 50 derniers chiffrements/déchiffrements (aperçus tronqués), effacé à la fin de la session.
 - `/share` : signalisation WebRTC copiée manuellement (QR/texte) ; un serveur STUN public (`stun.l.google.com:19302`) est utilisé pour découvrir l'adresse réseau, mais le contenu de la conversation ne transite pas par ce serveur.
+- Sauvegarde des vaults : `lib/vaultTransfer.ts` produit un export JSON dont la charge utile est chiffrée en AES-256-GCM (format `CS1:` de `aesEngine`, phrase secrète ≥ 8 caractères) — `exportVaults`, `importVaults`, `mergeVaults`. Conteneur : `{ kind: "encryptsync-vault-export", version: 1, exportedAt, count, payload }`. L'import valide chaque entrée et ignore les vaults dont l'`id` existe déjà. **Interface (boutons Exporter / Importer sur `/vault`) pas encore branchée.**
 - Aucun secret, token ou clé d'API n'est présent dans le dépôt.
 
 ## Démarrage
@@ -72,7 +73,7 @@ Build conteneurisé : `docker build -t encryptsync .` (Dockerfile multi-étapes,
 ```
 app/            routes Next.js (page, encrypt, decrypt, vault, share, demo)
 components/     UI (KeySelector, SecurityBar, VaultCard, P2PShare, Toast…)
-lib/            logique pure : aesEngine, cipherEngine, storage, vaultStore, historyStore, p2p, exportKey
+lib/            logique pure : aesEngine, cipherEngine, storage, vaultStore, vaultTransfer, historyStore, p2p, exportKey
 __tests__/      tests Jest (moteurs, vault, historique, stockage, composants)
 docs/           TESTING.md (cas d'usage), CRYPTO-AGILITE.md, VIDEO_SCRIPT.md
 public/         manifest, service worker, icônes
@@ -85,7 +86,7 @@ scripts/        génération d'icônes
 npm test
 ```
 
-La suite couvre les moteurs de chiffrement (`aesEngine`, `cipherEngine`), le stockage et le coffre (`storage`, `vaultStore`, `historyStore`), l'export de clé et plusieurs composants. Voir aussi `docs/TESTING.md` (13 cas d'usage).
+La suite couvre les moteurs de chiffrement (`aesEngine`, `cipherEngine`), le stockage et le coffre (`storage`, `vaultStore`, `vaultTransfer`, `historyStore`), l'export de clé et plusieurs composants. Voir aussi `docs/TESTING.md` (13 cas d'usage).
 
 ## Contribuer et signaler
 
